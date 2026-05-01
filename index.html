@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TicketChain Admin</title>
+<!-- Firebase SDK (loaded via CDN before body scripts) -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #020408;
+  --sidebar: #060a14;
+  --surface: #080e1a;
+  --card: #0c1220;
+  --card2: #0e1525;
+  --border: rgba(255,255,255,0.06);
+  --border-hi: rgba(255,255,255,0.12);
+  --accent: #6366f1;
+  --accent2: #818cf8;
+  --gold: #f59e0b;
+  --green: #10b981;
+  --red: #f43f5e;
+  --cyan: #06b6d4;
+  --orange: #f97316;
+  --text: #e8eaf6;
+  --muted: #374151;
+  --muted2: #6b7280;
+  --font: 'DM Sans', sans-serif;
+  --head: 'Syne', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --sidebar-w: 230px;
+  --radius: 14px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1a2535;border-radius:4px}
+input,button,select,textarea{font-family:inherit}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{0%{transform:scale(0.9);opacity:0}70%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes confetti{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes winnerGlow{0%,100%{box-shadow:0 0 20px rgba(245,158,11,0.2)}50%{box-shadow:0 0 40px rgba(245,158,11,0.5),0 0 80px rgba(245,158,11,0.2)}}
+@keyframes roll{0%{transform:rotateX(0)}100%{transform:rotateX(720deg)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── LOGIN ── */
+#login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+#login-page::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 40%,rgba(99,102,241,0.09),transparent 60%);pointer-events:none}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.login-card{background:var(--surface);border:1px solid var(--border-hi);border-radius:22px;padding:52px 44px;width:100%;max-width:420px;position:relative;z-index:1;animation:popIn .35s ease both;box-shadow:0 40px 100px rgba(0,0,0,0.6)}
+.login-card::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,0.5),transparent)}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:6px;justify-content:center}
+.login-logo-mark{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 20px rgba(99,102,241,0.35)}
+.login-logo-text{font-family:var(--head);font-size:24px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(90deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-sub{text-align:center;font-size:12px;color:var(--muted2);margin-bottom:36px;letter-spacing:.5px}
+.inp-group{margin-bottom:16px}
+.inp-label{font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:7px;font-weight:600}
+.inp{width:100%;background:rgba(0,0,0,0.35);border:1px solid var(--border-hi);color:var(--text);font-family:var(--mono);font-size:13px;padding:13px 16px;border-radius:10px;outline:none;transition:all .18s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+.inp::placeholder{color:var(--muted)}
+.login-err{font-size:12px;color:var(--red);background:rgba(244,63,94,0.07);border:1px solid rgba(244,63,94,0.2);border-radius:8px;padding:10px;text-align:center;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+.login-btn{width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .22s;letter-spacing:.2px}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(99,102,241,0.35)}
+.login-hint{text-align:center;font-size:11px;color:var(--muted2);margin-top:16px;line-height:1.6}
+.login-hint b{color:var(--accent2);font-weight:500}
+
+/* ── APP ── */
+#app{display:none;height:100vh;overflow:hidden}
+.layout{display:flex;height:100%}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;overflow-y:auto}
+.sidebar-brand{padding:20px 16px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 14px rgba(99,102,241,0.3)}
+.brand-name{font-family:var(--head);font-size:16px;font-weight:800;letter-spacing:-.3px}
+.brand-name sub{font-size:9px;color:var(--muted2);font-weight:400;letter-spacing:1px;text-transform:uppercase;display:block;margin-top:-2px;font-family:var(--font)}
+.sidebar-nav{padding:12px 8px;flex:1}
+.nav-section{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;padding:10px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted2);margin-bottom:2px;transition:all .15s;position:relative;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.on{background:rgba(99,102,241,0.12);color:var(--accent2);border:1px solid rgba(99,102,241,0.15)}
+.nav-item.on::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:var(--mono)}
+.nav-badge.alert{background:var(--red)}
+.sidebar-footer{padding:14px 12px;border-top:1px solid var(--border)}
+.admin-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.15);border-radius:10px;font-size:12px}
+.admin-avatar{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700}
+.admin-name{font-weight:600;color:var(--text);font-size:12px}
+.admin-role{font-size:10px;color:var(--muted2)}
+.logout-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:11px;margin-top:8px;width:100%;text-align:left;padding:6px 4px;transition:color .15s;display:flex;align-items:center;gap:6px}
+.logout-btn:hover{color:var(--red)}
+
+/* ── MAIN ── */
+.main-area{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.topbar{height:58px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;background:rgba(2,4,8,0.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+.topbar-title{font-family:var(--head);font-size:18px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-indicator{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);font-family:var(--mono);padding:5px 10px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.15);border-radius:20px}
+.live-indicator::before{content:'';width:5px;height:5px;background:var(--green);border-radius:50%;animation:pulse 1.4s infinite}
+.content{padding:24px 28px;flex:1;animation:fadeIn .25s ease}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:all .2s;cursor:default}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-card:nth-child(1)::after{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.kpi-card:nth-child(2)::after{background:linear-gradient(90deg,var(--green),#34d399)}
+.kpi-card:nth-child(3)::after{background:linear-gradient(90deg,var(--gold),#fcd34d)}
+.kpi-card:nth-child(4)::after{background:linear-gradient(90deg,var(--cyan),#67e8f9)}
+.kpi-card:nth-child(5)::after{background:linear-gradient(90deg,var(--orange),#fb923c)}
+.kpi-card:hover{border-color:var(--border-hi);transform:translateY(-2px)}
+.kpi-label{font-size:9px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.kpi-value{font-family:var(--mono);font-size:28px;font-weight:600;margin-bottom:4px;animation:countUp .4s ease both}
+.kpi-sub{font-size:11px;color:var(--muted2)}
+.kpi-sub.up{color:var(--green)}
+.kpi-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px;opacity:0.08}
+
+/* ── PANEL ── */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:22px;overflow:hidden;animation:fadeUp .4s ease both}
+.panel-hdr{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel-ttl{font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.panel-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;border:1px solid;white-space:nowrap}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(99,102,241,0.3)}
+.btn-outline{background:none;border-color:var(--border-hi);color:var(--muted2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent2);background:rgba(99,102,241,0.06)}
+.btn-danger{background:none;border-color:rgba(244,63,94,0.3);color:var(--red)}
+.btn-danger:hover{background:rgba(244,63,94,0.1)}
+.btn-gold{background:none;border-color:rgba(245,158,11,0.3);color:var(--gold)}
+.btn-gold:hover{background:rgba(245,158,11,0.1)}
+.btn-green{background:none;border-color:rgba(16,185,129,0.3);color:var(--green)}
+.btn-green:hover{background:rgba(16,185,129,0.1)}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:9px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;padding:11px 18px;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap}
+td{font-size:12px;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--text);font-weight:400;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+.pill-g{background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)}
+.pill-r{background:rgba(244,63,94,0.08);color:var(--red);border:1px solid rgba(244,63,94,0.18)}
+.pill-y{background:rgba(245,158,11,0.1);color:var(--gold);border:1px solid rgba(245,158,11,0.2)}
+.pill-b{background:rgba(6,182,212,0.08);color:var(--cyan);border:1px solid rgba(6,182,212,0.18)}
+.pill::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor}
+.pill-g.pulsing::before{animation:pulse 1.2s infinite}
+
+/* ── MINI BAR ── */
+.mini-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;margin-top:4px;width:100px}
+.mini-fill{height:100%;border-radius:4px;transition:width .5s}
+
+/* ── CHART ── */
+.chart-area{padding:22px 22px 0;display:flex;align-items:flex-end;gap:8px;height:150px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.chart-bar{width:100%;border-radius:5px 5px 0 0;min-height:4px;transition:opacity .2s;position:relative}
+.chart-bar:hover{opacity:.8}
+.chart-bar:hover .chart-tip{display:block}
+.chart-tip{display:none;position:absolute;bottom:calc(100%+8px);left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border-hi);border-radius:7px;padding:6px 10px;font-size:10px;color:var(--accent2);white-space:nowrap;font-family:var(--mono);z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.chart-lbl{font-size:9px;color:var(--muted2)}
+
+/* ── COUNTDOWN ── */
+.countdown{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:11px}
+.cd-unit{background:rgba(255,255,255,0.06);border-radius:5px;padding:3px 6px;color:var(--text)}
+.cd-unit.urgent{color:var(--red);background:rgba(244,63,94,0.1)}
+.cd-sep{color:var(--muted);font-size:9px}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;z-index:400;background:rgba(2,4,8,0.9);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .18s ease}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;width:100%;max-width:500px;border:1px solid var(--border-hi);box-shadow:0 40px 100px rgba(0,0,0,.7);animation:popIn .22s ease both;max-height:90vh;overflow-y:auto}
+.modal.modal-sm{max-width:400px}
+.modal-hdr{padding:20px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;border-radius:20px 20px 0 0}
+.modal-ttl{font-family:var(--head);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.close-x{background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--muted2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.close-x:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:26px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:7px;font-weight:600}
+.form-inp{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--border-hi);color:var(--text);font-family:var(--mono);font-size:13px;padding:12px 14px;border-radius:9px;outline:none;transition:all .18s}
+.form-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,0.08)}
+.form-inp::placeholder{color:var(--muted);font-family:var(--font);font-size:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-select{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-select option{background:#0c1220}
+.form-actions{display:flex;gap:10px;margin-top:24px}
+.form-submit{flex:1;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .22s;letter-spacing:.2px}
+.form-submit:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(99,102,241,0.3)}
+.form-cancel{padding:13px 20px;border:1px solid var(--border-hi);border-radius:10px;background:none;color:var(--muted2);font-size:13px;cursor:pointer;transition:all .18s}
+.form-cancel:hover{border-color:var(--border);color:var(--text)}
+.form-hint{font-size:10px;color:var(--muted2);margin-top:4px}
+
+/* WINNER MODAL */
+.winner-drum{text-align:center;padding:20px 0}
+.winner-id{font-family:var(--mono);font-size:15px;color:var(--gold);letter-spacing:2px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:14px 20px;margin:14px 0;word-break:break-all;line-height:1.5;animation:winnerGlow 2s infinite}
+.winner-wallet{font-family:var(--mono);font-size:11px;color:var(--cyan);background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.15);border-radius:8px;padding:10px 16px;margin:8px 0;word-break:break-all}
+
+/* CONFIRM */
+.confirm-wrap{text-align:center;padding:10px 0 4px}
+.confirm-icon{font-size:40px;margin-bottom:12px}
+.confirm-msg{font-size:14px;color:var(--muted2);margin-bottom:24px;line-height:1.6}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--surface);border:1px solid var(--border-hi);border-radius:10px;padding:12px 20px;font-size:13px;font-weight:500;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,0.5);display:none;animation:slideUp .25s ease;max-width:300px}
+.toast.show{display:block}
+.toast.success{border-color:rgba(16,185,129,0.35);color:var(--green)}
+.toast.error{border-color:rgba(244,63,94,0.35);color:var(--red)}
+.toast.info{border-color:rgba(99,102,241,0.35);color:var(--accent2)}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;animation:confetti 3s ease-in forwards;pointer-events:none;z-index:999}
+
+/* EMPTY */
+.empty{text-align:center;padding:52px 20px;color:var(--muted2)}
+.empty-icon{font-size:44px;margin-bottom:12px;opacity:0.4}
+.empty h4{font-family:var(--head);font-size:16px;color:var(--muted2);margin-bottom:8px}
+.empty p{font-size:12px;color:var(--muted)}
+
+/* COIN */
+.coin-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:20px;font-size:11px;font-weight:500}
+
+/* WINNER CARD */
+.winner-card{background:var(--card2);border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;animation:fadeUp .3s ease both}
+.winner-rank{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+
+/* STAT BADGE */
+.stat-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted2);background:rgba(255,255,255,0.04);padding:4px 10px;border-radius:6px;border:1px solid var(--border)}
+
+
+/* ── PAYMENT PANEL STYLES ── */
+.pay-status-pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pay-status-pill::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor}
+.psp-pending{background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.25)}
+.psp-pending.pulsing::before{animation:pulse 1.2s infinite}
+.psp-paid{background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.25)}
+.psp-failed{background:rgba(244,63,94,0.08);color:#f43f5e;border:1px solid rgba(244,63,94,0.2)}
+.psp-unset{background:rgba(107,114,128,0.1);color:#6b7280;border:1px solid rgba(107,114,128,0.2)}
+.pay-method-chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted2)}
+.tx-hash-cell{font-family:var(--mono);font-size:10px;color:var(--cyan);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tx-hash-cell:hover{color:var(--accent)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.fpill{padding:5px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted2);transition:all .15s}
+.fpill.on{background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.3);color:var(--accent2)}
+.fpill:hover:not(.on){border-color:var(--border-hi);color:var(--text)}
+.action-approve{background:none;border:1px solid rgba(16,185,129,0.3);color:var(--green);border-radius:6px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.action-approve:hover{background:rgba(16,185,129,0.1)}
+.action-reject{background:none;border:1px solid rgba(244,63,94,0.3);color:var(--red);border-radius:6px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.action-reject:hover{background:rgba(244,63,94,0.1)}
+.action-view{background:none;border:1px solid var(--border-hi);color:var(--muted2);border-radius:6px;padding:5px 11px;font-size:11px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.action-view:hover{color:var(--text);border-color:var(--accent)}
+
+/* TICKET DETAIL MODAL */
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.detail-row:last-child{border-bottom:none}
+.detail-lbl{font-size:10px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;font-weight:600;flex-shrink:0;min-width:130px;margin-right:12px}
+.detail-val{font-size:12px;font-weight:500;text-align:right;word-break:break-all}
+.detail-val.mono{font-family:var(--mono);font-size:11px}
+.detail-val.green{color:var(--green)}
+.detail-val.gold{color:var(--gold)}
+.detail-val.red{color:var(--red)}
+.detail-val.cyan{color:var(--cyan)}
+
+/* SYSTEM / DANGER ZONE */
+.sys-section{margin-bottom:24px}
+.sys-section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sys-section-title.danger{color:var(--red)}.sys-section-title.safe{color:var(--accent2)}.sys-section-title.warn{color:#f59e0b}
+.sys-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.sys-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:border-color .2s}
+.sys-card.danger-card{border-color:rgba(244,63,94,0.2)}.sys-card.danger-card:hover{border-color:rgba(244,63,94,0.45)}
+.sys-card.safe-card{border-color:rgba(99,102,241,0.2)}.sys-card.safe-card:hover{border-color:rgba(99,102,241,0.4)}
+.sys-card.warn-card{border-color:rgba(245,158,11,0.2)}.sys-card.warn-card:hover{border-color:rgba(245,158,11,0.4)}
+.sys-card-icon{font-size:24px;margin-bottom:10px;display:block}
+.sys-card-title{font-family:var(--head);font-size:14px;font-weight:700;margin-bottom:5px}
+.sys-card-desc{font-size:12px;color:var(--muted2);line-height:1.65;margin-bottom:14px}
+.sys-btn{width:100%;padding:10px 14px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .18s;display:flex;align-items:center;justify-content:center;gap:7px}
+.sys-btn.danger{background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);color:var(--red)}
+.sys-btn.danger:hover{background:rgba(244,63,94,0.2);border-color:rgba(244,63,94,0.45)}
+.sys-btn.safe{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);color:var(--accent2)}
+.sys-btn.safe:hover{background:rgba(99,102,241,0.22);border-color:rgba(99,102,241,0.45)}
+.sys-btn.warn{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);color:#f59e0b}
+.sys-btn.warn:hover{background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.4)}
+.sys-btn:disabled{opacity:0.45;cursor:not-allowed}
+.sys-danger-banner{background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.2);border-radius:12px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:12px;font-size:12px;color:var(--muted2);line-height:1.7}
+.sys-danger-banner strong{color:var(--red);display:block;font-size:13px;margin-bottom:3px}
+.sys-reset-checks{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sys-check-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted2);cursor:pointer;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.15);transition:border-color .18s}
+.sys-check-row:hover{border-color:var(--border-hi)}
+.sys-check-row input[type=checkbox]{accent-color:var(--red);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.sys-check-row.selected{border-color:rgba(244,63,94,0.35);background:rgba(244,63,94,0.04)}
+.sys-check-label{flex:1}.sys-check-count{font-size:10px;color:var(--muted);margin-left:auto}
+.sys-progress{height:3px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden;display:none}
+.sys-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .3s}
+
+/* WALLET MANAGEMENT */
+.wallet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;padding:0}
+.wallet-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:border-color .2s}
+.wallet-card:hover{border-color:var(--border-hi)}
+.wallet-card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wallet-coin-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.wallet-coin-name{font-family:var(--head);font-size:15px;font-weight:700}
+.wallet-coin-sym{font-size:11px;color:var(--muted2);margin-top:1px}
+.wallet-addr-inp{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--border-hi);color:var(--text);font-family:var(--mono);font-size:11px;padding:11px 13px;border-radius:9px;outline:none;transition:all .18s;margin-bottom:10px;word-break:break-all}
+.wallet-addr-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+.wallet-addr-inp::placeholder{color:var(--muted);font-family:var(--font);font-size:12px}
+.wallet-save-btn{width:100%;padding:10px;border:none;border-radius:9px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.25);color:var(--accent2);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;font-family:var(--font)}
+.wallet-save-btn:hover{background:rgba(99,102,241,0.25);border-color:rgba(99,102,241,0.4)}
+.wallet-save-btn.saved{background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);color:var(--green)}
+.wallet-status{font-size:10px;margin-top:6px;min-height:14px;text-align:center}
+.wallet-status.ok{color:var(--green)}
+.wallet-status.empty{color:var(--muted2)}
+/* Sealed wallet: locked appearance */
+.wallet-card.sealed{background:linear-gradient(180deg, rgba(16,185,129,0.04), var(--card));border-color:rgba(16,185,129,0.18)}
+.wallet-edit-btn{background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:var(--accent2);font-size:11px;font-weight:600;padding:6px 12px;border-radius:7px;cursor:pointer;transition:all .15s;flex-shrink:0;font-family:var(--font);white-space:nowrap}
+.wallet-edit-btn:hover{background:rgba(99,102,241,0.25);border-color:rgba(99,102,241,0.5);transform:translateY(-1px)}
+.wallet-cancel-btn{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.25);color:var(--red);font-size:13px;font-weight:600;padding:0 14px;border-radius:9px;cursor:pointer;transition:all .15s;font-family:var(--font);min-width:40px}
+.wallet-cancel-btn:hover{background:rgba(244,63,94,0.16);border-color:rgba(244,63,94,0.45)}
+.wallet-addr-readonly{background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.18);border-radius:9px;padding:11px 13px;cursor:pointer;transition:all .15s;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wallet-addr-readonly:hover{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.3)}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .content{padding:16px}
+  .topbar{padding:0 16px}
+  .form-row{grid-template-columns:1fr}
+  .wallet-grid{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="grid-bg"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark" style="background:none;padding:0;overflow:visible">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:44px;height:44px;filter:drop-shadow(0 6px 22px rgba(251,146,60,0.55))">
+          <defs>
+            <linearGradient id="lgA" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+            <linearGradient id="lgB" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+          </defs>
+          <rect width="44" height="44" rx="13" fill="url(#lgA)"/>
+          <rect x=".5" y=".5" width="43" height="43" rx="12.5" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <text x="22" y="32" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="url(#lgB)">₿</text>
+        </svg>
+      </div>
+      <div class="login-logo-text">TicketChain</div>
+    </div>
+    <div class="login-sub">Admin Dashboard · Secure Access</div>
+    <div class="inp-group">
+      <label class="inp-label">Email Address</label>
+      <input class="inp" id="l-email" type="email" placeholder="admin@ticketchain.io" autocomplete="off"/>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Password</label>
+      <input class="inp" id="l-pass" type="password" placeholder="••••••••••"/>
+    </div>
+    <div class="login-err" id="l-err">Invalid credentials. Please try again.</div>
+    <button class="login-btn" id="l-go">Sign In to Dashboard →</button>
+    <div class="login-hint" id="l-hint" style="display:none">Default credentials: <b>admin@ticketchain.io</b> / <b>admin123</b><br><span style="color:var(--gold);font-size:10px">⚠️ Change the password after first login</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" style="background:none;padding:0;overflow:visible">
+          <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:34px;height:34px;filter:drop-shadow(0 3px 12px rgba(251,146,60,0.45))">
+            <defs>
+              <linearGradient id="sbA" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+              <linearGradient id="sbB" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+            </defs>
+            <rect width="34" height="34" rx="10" fill="url(#sbA)"/>
+            <rect x=".5" y=".5" width="33" height="33" rx="9.5" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            <text x="17" y="25" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="23" fill="url(#sbB)">₿</text>
+          </svg>
+        </div>
+        <div class="brand-name">TicketChain<sub>Admin Panel</sub></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Dashboard</div>
+        <div class="nav-item on" data-tab="overview">📊 Overview</div>
+        <div class="nav-item" data-tab="campaigns">🎫 Campaigns <span class="nav-badge" id="nav-camp-count">0</span></div>
+        <div class="nav-item" data-tab="tickets">🎟 Tickets</div>
+        <div class="nav-item" data-tab="buyers">👤 Buyers</div>
+        <div class="nav-section" style="margin-top:4px">Payments</div>
+        <div class="nav-item" data-tab="payments">💳 Payment Review <span class="nav-badge alert" id="nav-pending-count" style="display:none">0</span></div>
+        <div class="nav-section" style="margin-top:4px">Tools</div>
+        <div class="nav-item" data-tab="winner">🏆 Pick Winner</div>
+        <div class="nav-item" data-tab="winners-history">📜 Winner History</div>
+        <div class="nav-section" style="margin-top:4px">Settings</div>
+        <div class="nav-item" data-tab="wallets">💼 Wallet Addresses</div>
+        <div class="nav-item" data-tab="settings">⚙️ Settings</div>
+        <div class="nav-item" data-tab="system" style="color:#f87171">⚠️ System / Danger Zone</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-chip">
+          <div class="admin-avatar">A</div>
+          <div>
+            <div class="admin-name" id="admin-name-disp">Admin</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+        <button class="logout-btn" id="logout-btn">🚪 Sign Out</button>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <div class="topbar">
+        <div class="topbar-title" id="page-title">Overview</div>
+        <div class="topbar-right">
+          <div class="live-indicator" id="live-indicator">FIREBASE LIVE</div>
+          <button class="btn btn-primary btn-sm" id="topbar-create-btn" style="display:none" onclick="openCreateModal()">+ New Campaign</button>
+        </div>
+      </div>
+      <div class="content" id="main-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE CAMPAIGN MODAL -->
+<div class="overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-ttl">🎫 New Campaign</div>
+      <button class="close-x" onclick="closeModal('create-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Campaign Name</label>
+        <input class="form-inp" id="f-name" placeholder="e.g. Bitcoin Grand Prize Draw"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Coin</label>
+          <select class="form-inp form-select" id="f-coin">
+            <optgroup label="Major">
+              <option value="BTC">₿ Bitcoin (BTC)</option>
+              <option value="ETH">Ξ Ethereum (ETH)</option>
+              <option value="SOL">◎ Solana (SOL)</option>
+              <option value="XRP">✕ XRP</option>
+              <option value="BNB">♦ BNB</option>
+              <option value="ADA">₳ Cardano (ADA)</option>
+              <option value="TRX">⚡ Tron (TRX)</option>
+              <option value="TON">◈ Toncoin (TON)</option>
+              <option value="LTC">Ł Litecoin (LTC)</option>
+              <option value="LINK">⬡ Chainlink (LINK)</option>
+              <option value="XLM">★ Stellar (XLM)</option>
+            </optgroup>
+            <optgroup label="Stablecoins">
+              <option value="USDT">₮ Tether (USDT)</option>
+              <option value="USDC">$ USD Coin (USDC)</option>
+            </optgroup>
+            <optgroup label="Memes">
+              <option value="DOGE">🐶 Dogecoin (DOGE)</option>
+              <option value="SHIB">🐕 Shiba Inu (SHIB)</option>
+              <option value="PEPE">🐸 Pepe (PEPE)</option>
+              <option value="FLOKI">🐕 Floki (FLOKI)</option>
+              <option value="WIF">🎩 dogwifhat (WIF)</option>
+              <option value="BONK">🔨 Bonk (BONK)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ticket Price</label>
+          <input class="form-inp" id="f-price" type="number" step="any" min="0" placeholder="0.001"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Total Tickets</label>
+          <input class="form-inp" id="f-total" type="number" min="1" placeholder="1000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🥇 1st Prize</label>
+          <input class="form-inp" id="f-prize" placeholder="e.g. 0.5 BTC"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">🥈 2nd Prize <span style="font-size:9px;color:var(--muted2)">(optional)</span></label>
+          <input class="form-inp" id="f-prize2" placeholder="e.g. 0.2 BTC"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🥉 3rd Prize <span style="font-size:9px;color:var(--muted2)">(optional)</span></label>
+          <input class="form-inp" id="f-prize3" placeholder="e.g. 0.1 BTC"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input class="form-inp" id="f-enddate" type="date"/>
+          <div class="form-hint">Leave blank for no expiry</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input class="form-inp" id="f-endtime" type="time" value="23:59"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description (optional)</label>
+        <input class="form-inp" id="f-desc" placeholder="Short description for buyers"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="f-special" style="width:16px;height:16px;accent-color:var(--gold);cursor:pointer"/>
+          <span>⭐ Feature as <strong style="color:var(--gold)">Grand Jackpot / Special Edition</strong> on customer app</span>
+        </label>
+        <div class="form-hint">Only one campaign can be featured at a time. Enabling this will remove the feature from any other campaign.</div>
+      </div>
+      <div class="form-actions">
+        <button class="form-cancel" onclick="closeModal('create-modal')">Cancel</button>
+        <button class="form-submit" onclick="createCampaign()">🚀 Launch Campaign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER MODAL -->
+<div class="overlay" id="winner-modal">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <div class="modal-ttl">🏆 Winner Selection</div>
+      <button class="close-x" onclick="closeModal('winner-modal')">×</button>
+    </div>
+    <div class="modal-body" id="winner-body"></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="confirm-modal">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <div class="modal-ttl" id="confirm-title">Confirm</div>
+      <button class="close-x" onclick="closeModal('confirm-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-wrap">
+        <div class="confirm-icon" id="confirm-icon">⚠️</div>
+        <div class="confirm-msg" id="confirm-msg">Are you sure?</div>
+        <div class="confirm-btns">
+          <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Cancel</button>
+          <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKET DETAIL MODAL -->
+<div class="overlay" id="ticket-detail-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-ttl" id="ticket-detail-title">🎟 Ticket Details</div>
+      <button class="close-x" onclick="closeModal('ticket-detail-modal')">×</button>
+    </div>
+    <div class="modal-body" id="ticket-detail-body"></div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="overlay" id="pw-modal">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <div class="modal-ttl">🔐 Change Password</div>
+      <button class="close-x" onclick="closeModal('pw-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:4px 4px 8px">
+        <div class="inp-group">
+          <label class="inp-label">Current Password</label>
+          <input class="inp" id="pw-cur" type="password" placeholder="Enter current password" autocomplete="off"/>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">New Password (min 6 chars)</label>
+          <input class="inp" id="pw-new" type="password" placeholder="At least 6 characters" autocomplete="off"/>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Confirm New Password</label>
+          <input class="inp" id="pw-new2" type="password" placeholder="Re-enter new password" autocomplete="off"/>
+        </div>
+        <div id="pw-err" style="display:none;font-size:12px;color:var(--red);background:rgba(244,63,94,0.07);border:1px solid rgba(244,63,94,0.2);border-radius:8px;padding:10px;text-align:center;margin-bottom:14px"></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline" onclick="closeModal('pw-modal')" style="flex:1">Cancel</button>
+          <button class="btn btn-green" onclick="savePassword()" style="flex:1">💾 Save New Password</button>
+        </div>
+        <div style="font-size:10px;color:var(--muted2);margin-top:14px;text-align:center;line-height:1.5">
+          ⚠️ Password is stored locally in this browser only.<br>For real production security, use Firebase Authentication.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK loaded right before app code to guarantee availability -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+// ── FIREBASE CONFIG ───────────────────────────────────────────────────────────
+var firebaseConfig = {
+  apiKey: "AIzaSyCxpHUilW_WW3I9b8RqAIqL2IxA-7drINw",
+  databaseURL: "https://cripto-ticket-chain-default-rtdb.firebaseio.com/",
+  projectId: "cripto-ticket-chain"
+};
+firebase.initializeApp(firebaseConfig);
+var db_ref = firebase.database();
+
+// ── IN-MEMORY CACHE (updated by Firebase listeners) ──────────────────────────
+var _cache = { campaigns: [], tickets: [], winners: [], wallets: {} };
+var _fbReady = false;
+
+// ── STATE (declared early so Firebase listeners can reference it) ──────────────
+var state = { tab:'overview', auth:false, email:'' };
+var CHART_DATA = [3200,5800,4200,8900,11200,15400,9800,12300,17600,14200,19800,22100];
+var CHART_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+
+function getDB()      { return { campaigns: _cache.campaigns.slice() }; }
+function getTickets() { return _cache.tickets.slice(); }
+function getWinners() { return _cache.winners.slice(); }
+
+// Write helpers
+function saveDB(db) {
+  var obj = {};
+  (db.campaigns||[]).forEach(function(c){ obj[c.id] = c; });
+  db_ref.ref('campaigns').set(obj).catch(function(e){ console.error('FB saveDB:', e); });
+}
+function saveWinners(w) {
+  var obj = {};
+  w.forEach(function(win){ obj[win.id] = win; });
+  db_ref.ref('winners').set(obj).catch(function(e){ console.error('FB saveWinners:', e); });
+}
+function saveTickets(tickets) {
+  var obj = {};
+  tickets.forEach(function(t){ obj[t.id] = t; });
+  db_ref.ref('tickets').set(obj).catch(function(e){ console.error('FB saveTickets:', e); });
+}
+
+// ── REAL-TIME LISTENERS (replace polling setInterval) ────────────────────────
+db_ref.ref('campaigns').on('value', function(snap) {
+  var val = snap.val() || {};
+  _cache.campaigns = Object.values(val).sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+  if (_fbReady && state.auth) { renderTab(state.tab); updateNavBadges(); }
+});
+db_ref.ref('tickets').on('value', function(snap) {
+  var val = snap.val() || {};
+  _cache.tickets = Object.values(val);
+  if (_fbReady && state.auth) { if(state.tab==='tickets'||state.tab==='buyers'||state.tab==='overview') renderTab(state.tab); }
+});
+db_ref.ref('winners').on('value', function(snap) {
+  var val = snap.val() || {};
+  _cache.winners = Object.values(val).sort(function(a,b){ return (b.timestamp||0)-(a.timestamp||0); });
+  if (_fbReady && state.auth) { if(state.tab==='winners-history'||state.tab==='overview') renderTab(state.tab); updateNavBadges(); }
+  _fbReady = true;
+});
+db_ref.ref('wallets').on('value', function(snap) {
+  _cache.wallets = snap.val() || {};
+  if (_fbReady && state.auth && state.tab==='wallets') renderTab('wallets');
+});
+
+// ── SEED DATA (only once ever — guarded by meta/seeded flag) ─────────────────
+function seedIfEmpty() {
+  db_ref.ref('meta/seeded').once('value', function(snap) {
+    if (snap.val() === true) return; // already seeded — never re-seed
+    var now = Date.now();
+    var d1 = new Date(now + 3*24*3600*1000);
+    var d2 = new Date(now + 7*24*3600*1000);
+    var d3 = new Date(now + 1*24*3600*1000);
+    var campaigns = [
+      { id:'camp_1', name:'Bitcoin Jackpot Round I', coin:'BTC', price:0.001, totalTickets:500, soldTickets:142, status:'active', createdAt:now-3600000, prize:'0.1 BTC', desc:'Win 0.1 BTC — top prize pool this week', endDate: d1.toISOString().split('T')[0], endTime:'23:59' },
+      { id:'camp_2', name:'Ethereum Grand Draw', coin:'ETH', price:0.02, totalTickets:300, soldTickets:280, status:'active', createdAt:now-7200000, prize:'1.5 ETH', desc:'Near sell-out! Huge ETH prize pool', endDate: d2.toISOString().split('T')[0], endTime:'18:00' },
+      { id:'camp_3', name:'Solana Speed Round', coin:'SOL', price:0.5, totalTickets:200, soldTickets:200, status:'closed', createdAt:now-86400000, prize:'50 SOL', desc:'Completed — winner selected', endDate:'', endTime:'' },
+      { id:'camp_4', name:'XRP Community Draw', coin:'XRP', price:50, totalTickets:1000, soldTickets:88, status:'active', createdAt:now-1800000, prize:'10,000 XRP', desc:'Community-run XRP lottery', endDate: d3.toISOString().split('T')[0], endTime:'12:00' },
+      { id:'camp_5', name:'USDT Mega Pool', coin:'USDT', price:10, totalTickets:2000, soldTickets:340, status:'active', createdAt:now-900000, prize:'$15,000 USDT', desc:'Stable-coin mega prize pool!', endDate: d2.toISOString().split('T')[0], endTime:'20:00' },
+    ];
+    var obj = {};
+    campaigns.forEach(function(c){ obj[c.id] = c; });
+    db_ref.ref('campaigns').set(obj);
+
+    db_ref.ref('winners/w1').set({ id:'w1', campaignId:'camp_3', campaignName:'Solana Speed Round', ticketId:'TC-M5X2A1-9KJ3FP', walletAddress:'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', coin:'SOL', prize:'50 SOL', timestamp: now-86400000 });
+    db_ref.ref('campaigns/camp_3').update({ winner:'TC-M5X2A1-9KJ3FP', winnerWallet:'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh' });
+
+    // Mark as seeded — this flag is NEVER deleted by any reset action
+    db_ref.ref('meta/seeded').set(true);
+  });
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+var COINS = {
+  BTC:  { color:'#f7931a', bg:'rgba(247,147,26,0.1)',  border:'rgba(247,147,26,0.25)',  icon:'₿' },
+  ETH:  { color:'#627eea', bg:'rgba(98,126,234,0.1)',  border:'rgba(98,126,234,0.25)',  icon:'Ξ' },
+  XRP:  { color:'#00aae4', bg:'rgba(0,170,228,0.1)',   border:'rgba(0,170,228,0.25)',   icon:'✕' },
+  SOL:  { color:'#9945ff', bg:'rgba(153,69,255,0.1)',  border:'rgba(153,69,255,0.25)',  icon:'◎' },
+  USDT: { color:'#26a17b', bg:'rgba(38,161,123,0.1)',  border:'rgba(38,161,123,0.25)',  icon:'₮' },
+  ADA:  { color:'#0ea5e9', bg:'rgba(14,165,233,0.1)',  border:'rgba(14,165,233,0.25)',  icon:'₳' },
+  LINK: { color:'#4d7eff', bg:'rgba(77,126,255,0.1)',  border:'rgba(77,126,255,0.25)',  icon:'⬡' },
+  XLM:  { color:'#08b5e5', bg:'rgba(8,181,229,0.1)',   border:'rgba(8,181,229,0.25)',   icon:'★' },
+  BNB:  { color:'#f3ba2f', bg:'rgba(243,186,47,0.1)',  border:'rgba(243,186,47,0.25)',  icon:'♦' },
+  USDC: { color:'#2775ca', bg:'rgba(39,117,202,0.1)',  border:'rgba(39,117,202,0.25)',  icon:'$' },
+  LTC:  { color:'#bebebe', bg:'rgba(190,190,190,0.1)', border:'rgba(190,190,190,0.25)', icon:'Ł' },
+  TRX:  { color:'#ef0027', bg:'rgba(239,0,39,0.1)',    border:'rgba(239,0,39,0.25)',    icon:'⚡' },
+  TON:  { color:'#0098ea', bg:'rgba(0,152,234,0.1)',   border:'rgba(0,152,234,0.25)',   icon:'◈' },
+  SHIB: { color:'#f0720c', bg:'rgba(240,114,12,0.1)',  border:'rgba(240,114,12,0.28)',  icon:'🐕' },
+  DOGE: { color:'#c2a633', bg:'rgba(194,166,51,0.1)',  border:'rgba(194,166,51,0.28)',  icon:'🐶' },
+  PEPE: { color:'#4ade80', bg:'rgba(74,222,128,0.1)',  border:'rgba(74,222,128,0.28)',  icon:'🐸' },
+  FLOKI:{ color:'#f5a623', bg:'rgba(245,166,35,0.1)',  border:'rgba(245,166,35,0.28)',  icon:'🐕' },
+  WIF:  { color:'#a78bfa', bg:'rgba(167,139,250,0.1)', border:'rgba(167,139,250,0.28)', icon:'🐕' },
+  BONK: { color:'#f97316', bg:'rgba(249,115,22,0.1)',  border:'rgba(249,115,22,0.28)',  icon:'🔨' },
+};
+function getCoin(s){ return COINS[s]||{color:'#6b7280',bg:'rgba(107,114,128,0.1)',border:'rgba(107,114,128,0.25)',icon:'●'}; }
+function fmt(n,d){ d=(d===undefined)?4:d; return parseFloat(Number(n).toFixed(d)).toString(); }
+function $(id){ return document.getElementById(id); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function timeAgo(ts){
+  var s=Math.floor((Date.now()-ts)/1000);
+  if(s<60)return s+'s ago';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function randId(){ return 'camp_'+Date.now()+'_'+Math.random().toString(36).substr(2,4); }
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────────
+function countdownHtml(endDate, endTime) {
+  if (!endDate) return '<span style="font-size:11px;color:var(--muted2)">No expiry</span>';
+  var end = new Date(endDate + 'T' + (endTime||'23:59') + ':00');
+  var diff = end - Date.now();
+  if (diff <= 0) return '<span style="font-size:11px;color:var(--red)">Expired</span>';
+  var days = Math.floor(diff / 86400000);
+  var hrs  = Math.floor((diff % 86400000) / 3600000);
+  var mins = Math.floor((diff % 3600000) / 60000);
+  var urgent = diff < 3600000;
+  var cls = urgent ? ' urgent' : '';
+  return '<span class="countdown">'
+    + (days > 0 ? '<span class="cd-unit'+cls+'">'+days+'d</span><span class="cd-sep">:</span>' : '')
+    + '<span class="cd-unit'+cls+'">'+String(hrs).padStart(2,'0')+'h</span>'
+    + '<span class="cd-sep">:</span>'
+    + '<span class="cd-unit'+cls+'">'+String(mins).padStart(2,'0')+'m</span>'
+    + '</span>';
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+// NOTE: Client-side auth is for demo only. For production, use Firebase Auth.
+var ADMIN_EMAIL = 'admin@ticketchain.io';
+function getStoredPassword() {
+  try {
+    var p = localStorage.getItem('tc_admin_pw');
+    return p || 'admin123'; // default until changed
+  } catch(e) { return 'admin123'; }
+}
+function setStoredPassword(p) {
+  try { localStorage.setItem('tc_admin_pw', p); return true; }
+  catch(e) { return false; }
+}
+
+function doLogin() {
+  var email = $('l-email').value.trim();
+  var pass = $('l-pass').value;
+  if (email === ADMIN_EMAIL && pass === getStoredPassword()) {
+    state.auth = true;
+    state.email = email;
+    $('login-page').style.display = 'none';
+    $('app').style.display = 'block';
+    $('admin-name-disp').textContent = 'Admin';
+    renderTab('overview');
+  } else {
+    $('l-err').classList.add('show');
+    $('l-pass').value = '';
+    setTimeout(function(){ $('l-pass').focus(); }, 50);
+  }
+}
+$('l-go').addEventListener('click', doLogin);
+$('l-email').addEventListener('keydown', function(e){ if(e.key==='Enter') $('l-pass').focus(); });
+$('l-pass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+// Show the default-credentials hint only while the password is unchanged
+(function(){
+  var hint = $('l-hint');
+  if (hint && getStoredPassword() === 'admin123') {
+    hint.style.display = 'block';
+  }
+})();
+$('logout-btn').addEventListener('click', function(){
+  state.auth = false;
+  $('app').style.display = 'none';
+  $('login-page').style.display = 'flex';
+  $('l-pass').value = '';
+  $('l-err').classList.remove('show');
+});
+
+// ── CHANGE PASSWORD ──────────────────────────────────────────────────────────
+function openPwModal() {
+  ['pw-cur','pw-new','pw-new2'].forEach(function(id){ var e=$(id); if(e) e.value=''; });
+  var err = $('pw-err'); if(err) err.style.display = 'none';
+  $('pw-modal').classList.add('open');
+  setTimeout(function(){ var e=$('pw-cur'); if(e) e.focus(); }, 100);
+}
+
+function savePassword() {
+  var cur = $('pw-cur').value;
+  var n1 = $('pw-new').value;
+  var n2 = $('pw-new2').value;
+  var err = $('pw-err');
+  function showErr(msg) { err.textContent = msg; err.style.display = 'block'; }
+
+  if (!cur || !n1 || !n2) { showErr('All three fields are required.'); return; }
+  if (cur !== getStoredPassword()) { showErr('Current password is incorrect.'); return; }
+  if (n1.length < 6) { showErr('New password must be at least 6 characters.'); return; }
+  if (n1 !== n2) { showErr('New passwords do not match.'); return; }
+  if (n1 === cur) { showErr('New password must be different from current password.'); return; }
+
+  if (!setStoredPassword(n1)) {
+    showErr('Could not save password (localStorage unavailable).');
+    return;
+  }
+  // Hide the default-credentials hint on the login page now that pw was changed
+  var hint = document.getElementById('l-hint');
+  if (hint) hint.style.display = 'none';
+  closeModal('pw-modal');
+  showToast('🔐 Password updated successfully', 'success');
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-item[data-tab]').forEach(function(el){
+  el.addEventListener('click', function(){ renderTab(el.dataset.tab); });
+});
+
+function renderTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.nav-item[data-tab]').forEach(function(el){
+    el.classList.toggle('on', el.dataset.tab === tab);
+  });
+  var titles = { overview:'Overview', campaigns:'Campaigns', tickets:'Tickets', buyers:'Buyers', payments:'Payment Review', winner:'Pick a Winner', 'winners-history':'Winner History', wallets:'💼 Wallet Addresses', settings:'⚙️ Settings', system:'⚠️ System / Danger Zone' };
+  $('page-title').textContent = titles[tab] || tab;
+  $('topbar-create-btn').style.display = tab === 'campaigns' ? 'flex' : 'none';
+  var content = $('main-content');
+  content.innerHTML = '';
+  if (tab === 'overview')        { renderOverview(content); setTimeout(loadPriceChart, 50); }
+  if (tab === 'campaigns')       renderCampaigns(content);
+  if (tab === 'tickets')         renderTickets(content);
+  if (tab === 'buyers')          renderBuyers(content);
+  if (tab === 'payments')        renderPayments(content);
+  if (tab === 'winner')          renderWinnerTab(content);
+  if (tab === 'winners-history') renderWinnersHistory(content);
+  if (tab === 'wallets')         renderWallets(content);
+  if (tab === 'settings')        renderSettings(content);
+  if (tab === 'system')          renderSystem(content);
+  updateNavBadges();
+}
+
+function updateNavBadges() {
+  var db = getDB();
+  var active = (db.campaigns||[]).filter(function(c){ return c.status==='active'; }).length;
+  $('nav-camp-count').textContent = active;
+
+  // Count pending payments needing review
+  var tickets = getTickets();
+  var pendingManual = tickets.filter(function(t){
+    return t.paymentStatus==='pending' && t.paymentMethod==='manual' && t.txHash;
+  }).length;
+  var pendingBadge = $('nav-pending-count');
+  if(pendingBadge) {
+    pendingBadge.textContent = pendingManual;
+    pendingBadge.style.display = pendingManual > 0 ? 'inline-flex' : 'none';
+  }
+}
+
+// ── OVERVIEW ─────────────────────────────────────────────────────────────────
+function renderOverview(el) {
+  var db = getDB();
+  var campaigns = db.campaigns || [];
+  var tickets = getTickets();
+  var winners = getWinners();
+  var totalSold = campaigns.reduce(function(a,c){ return a+(c.soldTickets||0); }, 0);
+  var active = campaigns.filter(function(c){ return c.status==='active'; }).length;
+  var revenue = campaigns.reduce(function(a,c){ return a+((c.soldTickets||0)*(c.price||0)); }, 0);
+  var maxV = Math.max.apply(null, CHART_DATA);
+
+  el.innerHTML = '<div class="kpi-grid">'
+    + kpi('Total Campaigns', campaigns.length, campaigns.length+' total', '🎫', '')
+    + kpi('Active Now', active, 'Live campaigns', '🟢', 'var(--green)')
+    + kpi('Tickets Sold', totalSold.toLocaleString(), '↑ 12% this week', '🎟', '')
+    + kpi('Revenue (est.)', revenue > 0 ? fmt(revenue,4) : '0', 'Combined value', '💰', 'var(--gold)')
+    + kpi('Winners Picked', winners.length, 'All time', '🏆', 'var(--cyan)')
+    + '</div>'
+    + '<div class="panel" id="price-chart-panel"><div class="panel-hdr">'
+    + '<div class="panel-ttl">📈 Live Crypto Prices</div>'
+    + '<div style="display:flex;gap:6px;align-items:center">'
+    + '<select id="chart-coin-select" class="form-inp form-select" style="padding:5px 28px 5px 10px;font-size:11px;height:30px;background:var(--card2)" onchange="loadPriceChart()">'
+    + '<option value="bitcoin">BTC</option><option value="ethereum">ETH</option>'
+    + '<option value="solana">SOL</option><option value="ripple">XRP</option>'
+    + '<option value="binancecoin">BNB</option><option value="cardano">ADA</option>'
+    + '<option value="tron">TRX</option><option value="the-open-network">TON</option>'
+    + '<option value="litecoin">LTC</option><option value="tether">USDT</option>'
+    + '<option value="usd-coin">USDC</option>'
+    + '<option value="dogecoin">DOGE</option><option value="shiba-inu">SHIB</option>'
+    + '<option value="pepe">PEPE</option><option value="floki">FLOKI</option>'
+    + '<option value="dogwifcoin">WIF</option><option value="bonk">BONK</option>'
+    + '</select>'
+    + '<select id="chart-days-select" class="form-inp form-select" style="padding:5px 28px 5px 10px;font-size:11px;height:30px;background:var(--card2)" onchange="loadPriceChart()">'
+    + '<option value="1">24H</option><option value="7">7D</option><option value="30" selected>30D</option><option value="90">90D</option>'
+    + '</select>'
+    + '<div class="live-indicator" id="chart-live-ind">LIVE</div>'
+    + '</div></div>'
+    + '<div id="chart-price-header" style="padding:14px 22px 0;display:flex;align-items:baseline;gap:10px">'
+    + '<span id="chart-current-price" style="font-family:var(--mono);font-size:26px;font-weight:700">—</span>'
+    + '<span id="chart-price-change" style="font-size:13px;font-weight:600">—</span>'
+    + '</div>'
+    + '<canvas id="price-canvas" height="140" style="width:100%;display:block;padding:10px 16px 16px;box-sizing:border-box"></canvas>'
+    + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div class="panel" style="margin-bottom:0">'
+    + '<div class="panel-hdr"><div class="panel-ttl">🎫 Active Campaigns</div><button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ New</button></div>'
+    + '<div class="tbl-wrap">' + campaignTableHtml(campaigns.filter(function(c){return c.status==='active';}).slice(0,4), true) + '</div>'
+    + '</div>'
+    + '<div class="panel" style="margin-bottom:0">'
+    + '<div class="panel-hdr"><div class="panel-ttl">🏆 Recent Winners</div></div>'
+    + '<div style="padding:16px">' + (winners.length === 0
+        ? '<div class="empty" style="padding:24px 0"><div class="empty-icon">🏆</div><p>No winners yet</p></div>'
+        : winners.slice().reverse().slice(0,3).map(function(w,i){
+            var coin = getCoin(w.coin);
+            var rank = w.place===1?'🥇':w.place===2?'🥈':w.place===3?'🥉':(i===0?'🥇':i===1?'🥈':'🥉');
+            return '<div class="winner-card" style="animation-delay:'+(i*0.05)+'s">'
+              +'<div class="winner-rank" style="background:'+coin.bg+';border:1px solid '+coin.border+';color:'+coin.color+'">'+rank+'</div>'
+              +'<div style="flex:1;min-width:0">'
+              +'<div style="font-size:12px;font-weight:600;margin-bottom:2px">'+escHtml(w.campaignName)+'</div>'
+              +(w.buyerName?'<div style="font-size:11px;color:var(--text);font-weight:500;margin-bottom:2px">👤 '+escHtml(w.buyerName)+'</div>':'')
+              +'<div style="font-family:var(--mono);font-size:10px;color:var(--gold);margin-bottom:2px">'+escHtml(w.ticketId)+'</div>'
+              +'<div style="font-size:10px;color:var(--muted2)">'+timeAgo(w.timestamp)+'</div>'
+              +'</div></div>';
+          }).join(''))
+    + '</div></div></div>';
+}
+
+function kpi(label, value, sub, icon, valColor) {
+  return '<div class="kpi-card"><div class="kpi-icon">'+icon+'</div>'
+    + '<div class="kpi-label">'+label+'</div>'
+    + '<div class="kpi-value" style="'+(valColor?'color:'+valColor:'')+'">'+value+'</div>'
+    + (sub ? '<div class="kpi-sub'+(sub.startsWith('↑')?' up':'')+'">'+sub+'</div>' : '')
+    + '</div>';
+}
+
+// ── CAMPAIGNS ────────────────────────────────────────────────────────────────
+function renderCampaigns(el) {
+  var db = getDB();
+  var campaigns = db.campaigns || [];
+  el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">🎫 All Campaigns ('+campaigns.length+')</div>'
+    + '<button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ New Campaign</button></div>'
+    + (campaigns.length === 0
+        ? '<div class="empty"><div class="empty-icon">🎫</div><h4>No campaigns yet</h4><p>Create your first campaign to get started.</p></div>'
+        : '<div class="tbl-wrap">'+campaignTableHtml(campaigns, false)+'</div>')
+    + '</div>';
+}
+
+function campaignTableHtml(campaigns, compact) {
+  if (!campaigns.length) return '<div class="empty" style="padding:24px"><p>No campaigns to show</p></div>';
+  return '<table><thead><tr>'
+    + '<th>Campaign</th><th>Coin</th><th>Price</th><th>Progress</th>'
+    + (compact ? '' : '<th>Countdown</th>')
+    + '<th>Status</th>'
+    + (compact ? '' : '<th>Revenue</th><th>Actions</th>')
+    + '</tr></thead><tbody>'
+    + campaigns.map(function(c) {
+        var coin = getCoin(c.coin);
+        var pct = Math.round((c.soldTickets||0) / c.totalTickets * 100);
+        var revenue = (c.soldTickets||0) * (c.price||0);
+        var statusPill = c.status === 'active'
+          ? '<span class="pill pill-g pulsing">Active</span>'
+          : '<span class="pill pill-r">Closed</span>';
+        var fillColor = pct>=90?'var(--red)':pct>=70?'var(--gold)':'var(--accent)';
+
+        return '<tr><td>'
+          + '<div style="font-weight:600;font-size:13px;margin-bottom:2px">'+escHtml(c.name)+'</div>'
+          + (c.prize ? '<div style="font-size:11px;color:var(--gold)">🏆 '+escHtml(c.prize)+'</div>' : '')
+          + '</td>'
+          + '<td><div class="coin-badge" style="background:'+coin.bg+';border:1px solid '+coin.border+';color:'+coin.color+'"><span>'+coin.icon+'</span> '+c.coin+'</div></td>'
+          + '<td><span style="font-family:var(--mono);color:'+coin.color+'">'+fmt(c.price)+'</span> <span style="font-size:10px;color:var(--muted2)">'+c.coin+'</span></td>'
+          + '<td><div style="font-size:11px;margin-bottom:4px;display:flex;justify-content:space-between"><span style="color:var(--muted2)">'+pct+'%</span><span style="font-family:var(--mono);font-size:10px;color:var(--muted2)">'+(c.soldTickets||0)+'/'+c.totalTickets+'</span></div>'
+          + '<div class="mini-bar"><div class="mini-fill" style="width:'+pct+'%;background:'+fillColor+'"></div></div></td>'
+          + (compact ? '' : '<td>'+countdownHtml(c.endDate, c.endTime)+'</td>')
+          + '<td>'+statusPill+'</td>'
+          + (compact ? '' :
+              '<td style="font-family:var(--mono);font-size:11px;color:var(--gold)">'+fmt(revenue,4)+' <span style="color:var(--muted2);font-size:9px">'+c.coin+'</span></td>'
+              + '<td><div style="display:flex;gap:5px;flex-wrap:wrap">'
+              + (c.status==='active' ? '<button class="btn btn-danger btn-sm" onclick="closeCampaign(\''+c.id+'\')">Close</button>' : '<button class="btn btn-green btn-sm" onclick="reopenCampaign(\''+c.id+'\')">🔓 Reopen</button>')
+              + '<button class="btn btn-gold btn-sm" onclick="openWinnerForCamp(\''+c.id+'\')">🏆 Winner</button>'
+              + '<button class="btn btn-sm" onclick="toggleSpecial(\''+c.id+'\')" style="'+(c.isSpecial?'background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:#f59e0b':'border-color:rgba(255,255,255,0.1);color:var(--muted2)')+'" title="'+(c.isSpecial?'Remove featured':'Set as Grand Jackpot featured card')+'">'+(c.isSpecial?'⭐ Featured':'☆ Feature')+'</button>'
+              + '<button class="btn btn-outline btn-sm" onclick="editCampaign(\''+c.id+'\')" title="Edit">✏️</button>'
+              + '<button class="btn btn-danger btn-sm" onclick="deleteCampaign(\''+c.id+'\')" title="Delete" style="border-color:rgba(244,63,94,0.5)">🗑</button>'
+              + '</div></td>')
+          + '</tr>';
+      }).join('')+'</tbody></table>';
+}
+
+// ── TICKETS ──────────────────────────────────────────────────────────────────
+function renderTickets(el) {
+  var tickets = getTickets();
+  if (tickets.length === 0) {
+    el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">🎟 Tickets (0)</div></div>'
+      + '<div class="empty"><div class="empty-icon">🎟</div><h4>No tickets sold</h4><p>Tickets will appear here once buyers make purchases.</p></div></div>';
+    return;
+  }
+  el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">🎟 All Tickets ('+tickets.length+')</div><div class="live-indicator">Live</div></div>'
+    + '<div class="tbl-wrap"><table><thead><tr><th>Ticket ID</th><th>Buyer</th><th>Campaign</th><th>Method</th><th>Status</th><th>TX / Charge</th><th>Time</th><th>Action</th></tr></thead>'
+    + '<tbody>'+tickets.slice().reverse().map(function(t){
+        return '<tr>'
+          + '<td><span style="font-family:var(--mono);color:var(--accent2);font-size:11px">'+escHtml(t.id)+'</span></td>'
+          + '<td style="font-size:12px;font-weight:500">'+escHtml(t.buyerName||'—')+'</td>'
+          + '<td style="font-size:12px">'+escHtml(t.campaignName||t.campaignId||'—')+'</td>'
+          + '<td>'+renderMethodChip(t.paymentMethod)+'</td>'
+          + '<td>'+renderStatusPill(t.paymentStatus)+'</td>'
+          + '<td>'+(t.txHash
+              ? '<span class="tx-hash-cell" title="'+escHtml(t.txHash)+'" onclick="copyTx(\''+escHtml(t.txHash)+'\')">'+escHtml(t.txHash.slice(0,18))+'…</span>'
+              : (t.chargeId ? '<span style="font-family:var(--mono);font-size:10px;color:var(--muted2)">'+escHtml(String(t.chargeId||'').slice(0,16))+'</span>' : '<span style="color:var(--muted)">—</span>'))
+              +'</td>'
+          + '<td style="font-size:11px;color:var(--muted2)">'+timeAgo(t.purchaseTime)+'</td>'
+          + '<td><button class="action-view" onclick="viewTicketDetail(\''+escHtml(t.id)+'\')">View</button></td>'
+          + '</tr>';
+      }).join('')+'</tbody></table></div></div>';
+}
+
+// ── PAYMENTS REVIEW ──────────────────────────────────────────────────────────
+var _payFilter = 'pending';
+
+function renderPayments(el) {
+  var tickets = getTickets();
+  var filtered = tickets.filter(function(t) {
+    if(_payFilter === 'all') return true;
+    if(_payFilter === 'failed') return t.paymentStatus === 'rejected' || t.paymentStatus === 'failed';
+    return t.paymentStatus === _payFilter;
+  });
+
+  // Sort: manual pending with TX first (need review), then others
+  filtered.sort(function(a,b){
+    var aScore = (a.paymentStatus==='pending'&&a.txHash) ? 1 : 0;
+    var bScore = (b.paymentStatus==='pending'&&b.txHash) ? 1 : 0;
+    if(bScore !== aScore) return bScore - aScore;
+    return (b.purchaseTime||0) - (a.purchaseTime||0);
+  });
+
+  var pendingManualCount = tickets.filter(function(t){ return t.paymentStatus==='pending'&&t.txHash; }).length;
+  var paidCount = tickets.filter(function(t){ return t.paymentStatus==='paid'; }).length;
+  var failedCount = tickets.filter(function(t){ return t.paymentStatus==='failed'; }).length;
+
+  var html = '<div class="panel">'
+    +'<div class="panel-hdr"><div class="panel-ttl">💳 Payment Review</div>'
+    +'<div style="display:flex;gap:8px;align-items:center">'
+    +'<div class="live-indicator">Live</div>'
+    +'<button class="btn btn-danger btn-sm" onclick="deleteAllPayments()">🗑 Delete All</button>'
+    +'</div></div>'
+    +'<div style="padding:18px 22px 0">'
+    // KPI strips
+    +'<div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap">'
+    +'<div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.18);border-radius:10px;padding:12px 18px;flex:1;min-width:120px">'
+    +'<div style="font-size:9px;color:#f59e0b;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:600">Needs Review</div>'
+    +'<div style="font-family:var(--mono);font-size:24px;font-weight:700;color:#f59e0b">'+pendingManualCount+'</div>'
+    +'</div>'
+    +'<div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.18);border-radius:10px;padding:12px 18px;flex:1;min-width:120px">'
+    +'<div style="font-size:9px;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:600">Paid</div>'
+    +'<div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--green)">'+paidCount+'</div>'
+    +'</div>'
+    +'<div style="background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.18);border-radius:10px;padding:12px 18px;flex:1;min-width:120px">'
+    +'<div style="font-size:9px;color:var(--red);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:600">Failed</div>'
+    +'<div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--red)">'+failedCount+'</div>'
+    +'</div>'
+    +'</div>'
+    // Filters
+    +'<div class="filter-pills">'
+    +'<button class="fpill '+(_payFilter==='pending'?'on':'')+'" onclick="setPayFilter(\'pending\')">⏳ Pending</button>'
+    +'<button class="fpill '+(_payFilter==='paid'?'on':'')+'" onclick="setPayFilter(\'paid\')">✅ Paid</button>'
+    +'<button class="fpill '+(_payFilter==='failed'?'on':'')+'" onclick="setPayFilter(\'failed\')">✕ Failed</button>'
+    +'<button class="fpill '+(_payFilter==='all'?'on':'')+'" onclick="setPayFilter(\'all\')">All</button>'
+    +'</div>'
+    +'</div>';
+
+  if(filtered.length === 0) {
+    html += '<div class="empty"><div class="empty-icon">💳</div><h4>No '+ _payFilter +' payments</h4><p>'+(_payFilter==='pending'?'All caught up! No payments waiting for review.':'No records in this filter.')+'</p></div>';
+  } else {
+    html += '<div class="tbl-wrap"><table><thead><tr>'
+      +'<th>Ticket ID</th><th>Buyer Name</th><th>Campaign</th>'
+      +'<th>Amount</th><th>Method</th><th>Status</th>'
+      +'<th>TX Hash / Charge ID</th><th>Coin</th><th>Submitted</th><th>Actions</th>'
+      +'</tr></thead><tbody>'
+      + filtered.map(function(t){
+          var coin = getCoin(t.coin);
+          var needsReview = t.paymentStatus==='pending' && t.paymentMethod==='manual' && t.txHash;
+          var rowStyle = needsReview ? 'background:rgba(245,158,11,0.025)' : '';
+          return '<tr style="'+rowStyle+'">'
+            + '<td><span style="font-family:var(--mono);color:var(--accent2);font-size:10px">'+escHtml(t.id)+'</span></td>'
+            + '<td style="font-size:12px;font-weight:600">'+escHtml(t.buyerName||'—')+'</td>'
+            + '<td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(t.campaignName||'—')+'</td>'
+            + '<td style="font-family:var(--mono);font-size:11px;color:'+coin.color+'">'+fmt(t.totalPaid||0,6)+' '+escHtml(t.coin||'')+'</td>'
+            + '<td>'+renderMethodChip(t.paymentMethod)+'</td>'
+            + '<td>'+renderStatusPill(t.paymentStatus)+'</td>'
+            + '<td>'+(t.txHash
+                ? '<span class="tx-hash-cell" title="'+escHtml(t.txHash)+'" onclick="copyTx(\''+t.txHash.replace(/'/g,"\\'")+'\')">'
+                  + escHtml(t.txHash.slice(0,20))+'…<br>'
+                  +'<span style="font-size:9px;color:var(--muted)">'+escHtml(t.coinType||'')+' · tap to copy</span></span>'
+                : (t.chargeId
+                    ? '<span style="font-family:var(--mono);font-size:10px;color:var(--muted2)">'+escHtml(String(t.chargeId).slice(0,20))+'<br><span style="font-size:9px;color:var(--muted)">Coinbase</span></span>'
+                    : '<span style="color:var(--muted);font-size:11px">No hash yet</span>'))
+                +'</td>'
+            + '<td><div class="coin-badge" style="background:'+coin.bg+';border:1px solid '+coin.border+';color:'+coin.color+'">'+coin.icon+' '+escHtml(t.coin||'')+'</div></td>'
+            + '<td style="font-size:11px;color:var(--muted2)">'+timeAgo(t.txSubmittedAt||t.purchaseTime)+'</td>'
+            + '<td><div style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap">'
+            + '<button class="action-view" onclick="viewTicketDetail(\''+escHtml(t.id)+'\')">👁</button>'
+            + (t.paymentStatus!=='paid'
+                ? '<button class="action-approve" onclick="approvePayment(\''+escHtml(t.id)+'\')">✓ Approve</button>'
+                : '')
+            + (t.paymentStatus!=='rejected' && t.paymentStatus!=='failed'
+                ? '<button class="action-reject" onclick="rejectPayment(\''+escHtml(t.id)+'\')">✕ Reject</button>'
+                : '')
+            + '</div></td>'
+            + '</tr>';
+        }).join('')
+      +'</tbody></table></div>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function setPayFilter(f) {
+  _payFilter = f;
+  renderTab('payments');
+}
+
+function renderStatusPill(status) {
+  switch(status) {
+    case 'paid':     return '<span class="pay-status-pill psp-paid">✓ Paid</span>';
+    case 'rejected':
+    case 'failed':   return '<span class="pay-status-pill psp-failed">✕ Rejected</span>';
+    case 'pending':  return '<span class="pay-status-pill psp-pending pulsing">⏳ Pending</span>';
+    default:         return '<span class="pay-status-pill psp-unset">— Unknown</span>';
+  }
+}
+
+function renderMethodChip(method) {
+  if(method==='coinbase') return '<span class="pay-method-chip">🔵 Coinbase</span>';
+  if(method==='manual')   return '<span class="pay-method-chip">⛓ Manual</span>';
+  return '<span class="pay-method-chip">— None</span>';
+}
+
+function copyTx(hash) {
+  try { navigator.clipboard.writeText(hash); } catch(e) {}
+  showToast('📋 TX hash copied!', 'success');
+}
+
+// ── APPROVE PAYMENT ──────────────────────────────────────────────────────────
+function approvePayment(ticketId) {
+  $('confirm-title').textContent = '✅ Approve Payment';
+  $('confirm-icon').textContent = '✅';
+  $('confirm-msg').innerHTML = 'Mark ticket <strong style="color:var(--accent2)">'+escHtml(ticketId)+'</strong> as <strong style="color:var(--green)">PAID</strong>?<br><br>This confirms the payment was received. This action is logged.';
+  $('confirm-ok').textContent = '✓ Approve & Mark Paid';
+  $('confirm-ok').className = 'btn btn-green';
+  $('confirm-ok').onclick = function() {
+    // Read current state FIRST so we only adjust soldTickets when transitioning
+    db_ref.ref('tickets/'+ticketId).once('value', function(snap) {
+      var t = snap.val();
+      if (!t) {
+        showToast('Ticket not found', 'error');
+        closeModal('confirm-modal');
+        return;
+      }
+      if (t.paymentStatus === 'paid') {
+        showToast('Ticket already approved — no change made', 'info');
+        closeModal('confirm-modal');
+        return;
+      }
+      var wasPreviouslyPaid = false; // we just confirmed it's not 'paid' now
+      // ONLY admin can set paymentStatus = 'paid'
+      db_ref.ref('tickets/'+ticketId).update({
+        paymentStatus: 'paid',
+        approvedBy: 'admin',
+        approvedAt: Date.now()
+      }).then(function() {
+        // Increment campaign sold count (only because previous status was NOT paid)
+        if (t.campaignId && !wasPreviouslyPaid) {
+          db_ref.ref('campaigns/'+t.campaignId).transaction(function(camp) {
+            if (!camp) return camp;
+            var qty = t.qty || 1;
+            var newSold = (camp.soldTickets || 0) + qty;
+            if (typeof camp.totalTickets === 'number') {
+              newSold = Math.min(camp.totalTickets, newSold);
+            }
+            camp.soldTickets = newSold;
+            return camp;
+          });
+        }
+        closeModal('confirm-modal');
+        showToast('✅ Payment approved — ticket marked PAID', 'success');
+        updateNavBadges();
+      }).catch(function(e) {
+        showToast('Error updating payment: '+e.message, 'error');
+      });
+    });
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── DELETE ALL PAYMENTS ───────────────────────────────────────────────────────
+function deleteAllPayments() {
+  var tickets = getTickets();
+  var filtered = _payFilter === 'all' ? tickets : tickets.filter(function(t){ return t.paymentStatus === _payFilter; });
+  if (!filtered.length) { showToast('No payments to delete in this filter.', 'info'); return; }
+
+  $('confirm-title').textContent = '🗑 Delete All Payments';
+  $('confirm-icon').textContent = '🗑';
+  $('confirm-msg').innerHTML = 'Permanently delete <strong style="color:var(--red)">' + filtered.length + '</strong> payment record(s) '
+    + '(filter: <strong style="color:var(--accent2)">' + _payFilter + '</strong>)?'
+    + '<br><br><span style="font-size:12px;color:var(--muted2)">This cannot be undone.</span>';
+  $('confirm-ok').textContent = '🗑 Delete All';
+  $('confirm-ok').className = 'btn btn-danger';
+  $('confirm-ok').onclick = function() {
+    closeModal('confirm-modal');
+    var done = 0, total = filtered.length;
+    filtered.forEach(function(t) {
+      // If ticket was paid, decrement campaign soldTickets first
+      if(t.paymentStatus === 'paid' && t.campaignId) {
+        db_ref.ref('campaigns/'+t.campaignId).once('value', function(cs){
+          var camp = cs.val();
+          if(camp && typeof camp.soldTickets === 'number') {
+            var newCount = Math.max(0, camp.soldTickets - (t.qty||1));
+            db_ref.ref('campaigns/'+t.campaignId).update({ soldTickets: newCount });
+          }
+        });
+      }
+      db_ref.ref('tickets/' + t.id).remove()
+        .then(function() {
+          done++;
+          if (done === total) {
+            showToast('🗑 Deleted ' + done + ' payment record(s)', 'success');
+            updateNavBadges();
+          }
+        })
+        .catch(function(e) { showToast('❌ Error: ' + e.message, 'error'); });
+    });
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── REJECT PAYMENT ───────────────────────────────────────────────────────────
+function rejectPayment(ticketId) {
+  $('confirm-title').textContent = '✕ Reject Payment';
+  $('confirm-icon').textContent = '❌';
+  $('confirm-msg').innerHTML = 'Mark ticket <strong style="color:var(--accent2)">'+escHtml(ticketId)+'</strong> as <strong style="color:var(--red)">FAILED</strong>?<br><br>This means the payment was not verified. The buyer will see "Failed" status.';
+  $('confirm-ok').textContent = '✕ Reject Payment';
+  $('confirm-ok').className = 'btn btn-danger';
+  $('confirm-ok').onclick = function() {
+    // Read PREVIOUS status first so we only decrement when transitioning paid → rejected
+    db_ref.ref('tickets/'+ticketId).once('value', function(snap) {
+      var t = snap.val();
+      if (!t) {
+        showToast('Ticket not found', 'error');
+        closeModal('confirm-modal');
+        return;
+      }
+      if (t.paymentStatus === 'rejected' || t.paymentStatus === 'failed') {
+        showToast('Ticket already rejected — no change made', 'info');
+        closeModal('confirm-modal');
+        return;
+      }
+      var wasPaid = (t.paymentStatus === 'paid');
+
+      db_ref.ref('tickets/'+ticketId).update({
+        paymentStatus: 'rejected',
+        rejectedBy: 'admin',
+        rejectedAt: Date.now()
+      }).then(function() {
+        // Only decrement if ticket WAS previously counted as paid
+        if (wasPaid && t.campaignId) {
+          db_ref.ref('campaigns/'+t.campaignId).transaction(function(camp) {
+            if (!camp) return camp;
+            camp.soldTickets = Math.max(0, (camp.soldTickets || 0) - (t.qty || 1));
+            return camp;
+          });
+        }
+        closeModal('confirm-modal');
+        showToast('Payment rejected — ticket marked REJECTED', 'error');
+        updateNavBadges();
+      }).catch(function(e) {
+        showToast('Error: '+e.message, 'error');
+      });
+    });
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── VIEW TICKET DETAIL ───────────────────────────────────────────────────────
+function viewTicketDetail(ticketId) {
+  db_ref.ref('tickets/'+ticketId).once('value', function(snap) {
+    var t = snap.val();
+    if(!t) { showToast('Ticket not found','error'); return; }
+    var coin = getCoin(t.coin);
+    $('ticket-detail-title').textContent = '🎟 '+escHtml(t.id);
+
+    var statusHtml = renderStatusPill(t.paymentStatus||'unknown');
+    var body = $('ticket-detail-body');
+    body.innerHTML = '<div style="margin-bottom:18px">'
+      +detail('Ticket ID', t.id, 'mono cyan')
+      +detail('Buyer Name', t.buyerName||'—')
+      +detail('Campaign', t.campaignName||t.campaignId||'—')
+      +detail('Qty', (t.qty||1)+' ticket'+((t.qty||1)>1?'s':''))
+      +detail('Amount', fmt(t.totalPaid||0,6)+' '+(t.coin||''), 'mono')
+      +detail('Wallet (Prize)', t.walletAddress||'—', 'mono cyan')
+      +'</div>'
+      +'<div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px">'
+      +'<div style="font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:12px">Payment Details</div>'
+      +detail('Payment Method', t.paymentMethod==='coinbase'?'🔵 Coinbase Commerce':(t.paymentMethod==='manual'?'⛓ Manual / Other Coin':'—'))
+      +detail('Payment Status', statusHtml, '', true)
+      +(t.chargeId ? detail('Coinbase Charge ID', t.chargeId, 'mono') : '')
+      +(t.txHash ? detail('TX Hash', t.txHash, 'mono cyan') : '')
+      +(t.coinType ? detail('Paid With Coin', t.coinType) : '')
+      +(t.txSubmittedAt ? detail('TX Submitted', new Date(t.txSubmittedAt).toLocaleString()) : '')
+      +(t.approvedBy ? detail('Approved By', t.approvedBy+' · '+timeAgo(t.approvedAt)) : '')
+      +(t.rejectedBy ? detail('Rejected By', t.rejectedBy+' · '+timeAgo(t.rejectedAt)) : '')
+      +'</div>'
+      +detail('Purchase Time', new Date(t.purchaseTime).toLocaleString())
+      +'<div style="display:flex;gap:8px;margin-top:20px">'
+      +(t.paymentStatus!=='paid'
+          ? '<button class="action-approve" style="flex:1;padding:11px" onclick="closeModal(\'ticket-detail-modal\');approvePayment(\''+escHtml(t.id)+'\')">✓ Approve Payment</button>'
+          : '')
+      +(t.paymentStatus!=='rejected' && t.paymentStatus!=='failed'
+          ? '<button class="action-reject" style="flex:1;padding:11px" onclick="closeModal(\'ticket-detail-modal\');rejectPayment(\''+escHtml(t.id)+'\')">✕ Reject Payment</button>'
+          : '')
+      +(t.txHash ? '<button class="action-view" onclick="copyTx(\''+t.txHash.replace(/'/g,"\\'")+'\')">📋 Copy TX</button>' : '')
+      +'</div>';
+
+    $('ticket-detail-modal').classList.add('open');
+  });
+}
+
+function detail(lbl, val, valClass, rawHtml) {
+  return '<div class="detail-row">'
+    +'<span class="detail-lbl">'+escHtml(lbl)+'</span>'
+    +'<span class="detail-val'+(valClass?' '+valClass:'')+'">'+( rawHtml ? val : escHtml(String(val||'—')))+'</span>'
+    +'</div>';
+}
+
+
+
+// ── BUYERS ───────────────────────────────────────────────────────────────────
+function renderBuyers(el) {
+  var tickets = getTickets();
+  var buyers = {};
+  tickets.forEach(function(t) {
+    var key = t.walletAddress || 'anonymous';
+    if (!buyers[key]) buyers[key] = { wallet:key, name:t.buyerName||'', campaigns:[], totalTickets:0, totalSpend:0, coin:t.coin, lastPurchase:0 };
+    if (t.buyerName && !buyers[key].name) buyers[key].name = t.buyerName;
+    buyers[key].totalTickets += (t.qty||1);
+    buyers[key].totalSpend += (t.totalPaid||0);
+    if (!buyers[key].campaigns.includes(t.campaignId)) buyers[key].campaigns.push(t.campaignId);
+    if (t.purchaseTime > buyers[key].lastPurchase) buyers[key].lastPurchase = t.purchaseTime;
+  });
+  var buyerList = Object.values(buyers);
+  if (buyerList.length === 0) {
+    el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">👤 Buyers (0)</div></div>'
+      + '<div class="empty"><div class="empty-icon">👤</div><h4>No buyers yet</h4><p>Buyer data appears after first purchases.</p></div></div>';
+    return;
+  }
+  el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">👤 Buyers ('+buyerList.length+')</div></div>'
+    + '<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Wallet</th><th>Tickets</th><th>Campaigns</th><th>Total Spent</th><th>Last Purchase</th></tr></thead>'
+    + '<tbody>'+buyerList.sort(function(a,b){ return b.totalTickets-a.totalTickets; }).map(function(b,i) {
+        var coin = getCoin(b.coin);
+        return '<tr>'
+          + '<td style="color:var(--muted2);font-size:11px">'+(i+1)+'</td>'
+          + '<td style="font-size:12px;font-weight:500">'+escHtml(b.name||'—')+'</td>'
+          + '<td style="font-family:var(--mono);font-size:11px;color:var(--cyan)">'+escHtml(b.wallet.slice(0,22))+(b.wallet.length>22?'…':'')+'</td>'
+          + '<td><span style="font-family:var(--mono);font-weight:600;color:var(--text)">'+b.totalTickets+'</span></td>'
+          + '<td style="font-size:12px">'+b.campaigns.length+' campaign'+(b.campaigns.length!==1?'s':'')+'</td>'
+          + '<td style="font-family:var(--mono);color:'+coin.color+'">'+fmt(b.totalSpend,4)+' '+b.coin+'</td>'
+          + '<td style="font-size:11px;color:var(--muted2)">'+(b.lastPurchase?timeAgo(b.lastPurchase):'—')+'</td>'
+          + '</tr>';
+      }).join('')+'</tbody></table></div></div>';
+}
+
+// ── WINNER TAB ───────────────────────────────────────────────────────────────
+function renderWinnerTab(el) {
+  var db = getDB();
+  var campaigns = db.campaigns || [];
+  var eligible = campaigns.filter(function(c){ return c.status !== 'completed'; });
+
+  el.innerHTML = '<div style="max-width:640px">'
+    + '<div class="panel" style="animation-delay:0s">'
+    + '<div class="panel-hdr"><div class="panel-ttl">🏆 Draw Winners</div></div>'
+    + '<div style="padding:22px">'
+    + '<div class="form-group">'
+    + '<label class="form-label" style="display:block;margin-bottom:8px">Select Campaign</label>'
+    + '<select class="form-inp form-select" id="winner-camp-select" onchange="updatePrizePreview()">'
+    + '<option value="">— Choose a campaign —</option>'
+    + eligible.map(function(c){
+        var hasWinner = c.winner ? ' ✓ Draw Done' : '';
+        return '<option value="'+c.id+'">'+escHtml(c.name)+' ('+c.coin+' · '+(c.soldTickets||0)+' tickets)'+hasWinner+'</option>';
+      }).join('')
+    + '</select></div>'
+    + '<div class="form-row" style="margin-bottom:16px">'
+    + '<div class="form-group" style="margin-bottom:0">'
+    + '<label class="form-label" style="display:block;margin-bottom:8px">Number of Winners</label>'
+    + '<select class="form-inp form-select" id="winner-count-select" onchange="updatePrizePreview()">'
+    + '<option value="1">1 Winner (1st Place only)</option>'
+    + '<option value="2">2 Winners (1st & 2nd)</option>'
+    + '<option value="3">3 Winners (1st, 2nd & 3rd)</option>'
+    + '</select></div></div>'
+    + '<div id="prize-preview" style="margin-bottom:18px"></div>'
+    + '<div style="background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:14px;margin-bottom:18px">'
+    + '<div style="font-size:12px;color:var(--muted2);line-height:1.7">🎲 Winners are randomly selected from all purchased tickets. Each place gets its own prize. Campaign closes automatically after the draw.</div>'
+    + '</div>'
+    + '<button class="form-submit" onclick="startWinnerDraw()">🎲 Draw Winners Now</button>'
+    + '</div></div>'
+    + '</div>';
+}
+
+function updatePrizePreview() {
+  var sel = $('winner-camp-select');
+  var countSel = $('winner-count-select');
+  var preview = $('prize-preview');
+  if (!sel || !sel.value || !preview) return;
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===sel.value; });
+  if (!camp) { preview.innerHTML=''; return; }
+  var count = parseInt(countSel ? countSel.value : 1)||1;
+  var prizes = [camp.prize||'—', camp.prize2||'—', camp.prize3||'—'];
+  var places = ['🥇 1st Place','🥈 2nd Place','🥉 3rd Place'];
+  var colors = ['var(--gold)','#9ca3af','#cd7c2f'];
+  var html = '<div style="display:flex;gap:10px;flex-wrap:wrap">';
+  for (var i=0;i<count;i++) {
+    html += '<div style="flex:1;min-width:120px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;text-align:center">'
+      + '<div style="font-size:20px;margin-bottom:4px">'+places[i].split(' ')[0]+'</div>'
+      + '<div style="font-size:10px;color:'+colors[i]+';font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">'+places[i]+'</div>'
+      + '<div style="font-size:12px;color:var(--gold);font-weight:600">'+escHtml(prizes[i]||'—')+'</div>'
+      + '</div>';
+  }
+  html += '</div>';
+  preview.innerHTML = html;
+}
+
+function renderWinnersHistory(el) {
+  var winners = getWinners();
+  el.innerHTML = '<div class="panel">'
+    + '<div class="panel-hdr"><div class="panel-ttl">📜 Complete Winner History</div>'
+    + '<span class="stat-badge">'+winners.length+' total</span></div>'
+    + (winners.length === 0
+        ? '<div class="empty"><div class="empty-icon">🏆</div><h4>No winners yet</h4><p>Winners will appear here after draws are completed.</p></div>'
+        : '<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Campaign</th><th>Winner Name</th><th>Winner Ticket ID</th><th>Wallet Address</th><th>Prize</th><th>Coin</th><th>Date</th><th>Actions</th></tr></thead>'
+          + '<tbody>'+winners.slice().reverse().map(function(w,i){
+              var coin = getCoin(w.coin);
+              var placeIcon = w.place===1?'🥇':w.place===2?'🥈':w.place===3?'🥉':'#'+(i+1);
+              return '<tr>'
+                + '<td><span style="font-size:18px">'+placeIcon+'</span></td>'
+                + '<td><div style="font-weight:600;font-size:13px">'+escHtml(w.campaignName)+'</div></td>'
+                + '<td style="font-size:12px;font-weight:500;color:var(--text)">'+escHtml(w.buyerName||'—')+'</td>'
+                + '<td><span style="font-family:var(--mono);color:var(--gold);font-size:11px">'+escHtml(w.ticketId)+'</span></td>'
+                + '<td><span style="font-family:var(--mono);color:var(--cyan);font-size:10px">'+escHtml((w.walletAddress||'—').slice(0,24))+(w.walletAddress&&w.walletAddress.length>24?'…':'')+'</span></td>'
+                + '<td style="color:var(--gold);font-weight:600;font-size:12px">'+escHtml(w.prize||'—')+'</td>'
+                + '<td><div class="coin-badge" style="background:'+coin.bg+';border:1px solid '+coin.border+';color:'+coin.color+'">'+coin.icon+' '+escHtml(w.coin)+'</div></td>'
+                + '<td style="font-size:11px;color:var(--muted2)">'+timeAgo(w.timestamp)+'</td>'
+                + '<td><button class="btn btn-danger btn-sm" onclick="deleteWinner(\''+w.id+'\')">🗑</button></td>'
+                + '</tr>';
+            }).join('')+'</tbody></table></div>')
+    + '</div>';
+}
+
+function openWinnerForCamp(campId) {
+  renderTab('winner');
+  setTimeout(function() {
+    var sel = $('winner-camp-select');
+    if (sel) sel.value = campId;
+  }, 100);
+}
+
+function startWinnerDraw() {
+  var sel = $('winner-camp-select');
+  if (!sel || !sel.value) { showToast('Please select a campaign first', 'error'); return; }
+  var campId = sel.value;
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===campId; });
+  if (!camp) return;
+
+  var numWinners = parseInt($('winner-count-select') ? $('winner-count-select').value : 1) || 1;
+  var allTickets = getTickets().filter(function(t){
+    return t.campaignId===campId && t.paymentStatus==='paid';
+  });
+  if(allTickets.length === 0) {
+    var wm = $('winner-modal'); if (wm) wm.classList.remove('open');
+    showToast('No paid tickets for this campaign yet!', 'error');
+    return;
+  }
+  // CRITICAL: don't draw more winners than there are paid tickets — would create fake/empty winners
+  if (allTickets.length < numWinners) {
+    var wm2 = $('winner-modal'); if (wm2) wm2.classList.remove('open');
+    showToast('Only ' + allTickets.length + ' paid ticket(s) — cannot draw ' + numWinners + ' winners. Reduce winner count or sell more tickets.', 'error');
+    return;
+  }
+
+  var places = ['🥇 1st Place','🥈 2nd Place','🥉 3rd Place'];
+  var prizes = [camp.prize||'—', camp.prize2||'—', camp.prize3||'—'];
+  var placeColors = ['var(--gold)','#9ca3af','#cd7c2f'];
+
+  var body = $('winner-body');
+  $('winner-modal').classList.add('open');
+
+  body.innerHTML = '<div class="winner-drum">'
+    + '<div style="width:64px;height:64px;background:rgba(245,158,11,0.1);border:2px solid rgba(245,158,11,0.3);border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:26px">🎲</div>'
+    + '<h3 style="font-family:var(--head);font-size:18px;font-weight:700;margin-bottom:8px">Drawing '+numWinners+' winner'+(numWinners>1?'s':'')+'…</h3>'
+    + '<p style="font-size:12px;color:var(--muted2);margin-bottom:16px">'+escHtml(camp.name)+'</p>'
+    + '<div id="rolling-id" style="font-family:var(--mono);font-size:13px;color:var(--gold);letter-spacing:2px;min-height:22px">TC-??????-??????</div>'
+    + '</div>';
+
+  // Shuffle tickets pool
+  var pool = allTickets.slice();
+  for (var i = pool.length-1; i > 0; i--) {
+    var j = Math.floor(Math.random()*(i+1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+
+  var rolls = 0, maxRolls = 24;
+  var interval = setInterval(function() {
+    rolls++;
+    var fake = 'TC-'+Math.random().toString(36).substr(2,6).toUpperCase()+'-'+Math.random().toString(36).substr(2,6).toUpperCase();
+    var el2 = $('rolling-id');
+    if (el2) el2.textContent = fake;
+
+    if (rolls >= maxRolls) {
+      clearInterval(interval);
+
+      // Pool is already shuffled. Take the first numWinners — guaranteed unique
+      // because we validated allTickets.length >= numWinners above.
+      var winners = [];
+      for (var p = 0; p < numWinners; p++) {
+        var ticket = pool[p]; // guaranteed to exist
+        var w = {
+          place: p+1,
+          id: ticket.id,
+          wallet: ticket.walletAddress || 'anonymous',
+          name: ticket.buyerName || ''
+        };
+        winners.push(w);
+
+        // Save each winner to Firebase
+        var wid = 'w'+Date.now()+'_'+p;
+        db_ref.ref('winners/'+wid).set({
+          id: wid, place: p+1, campaignId: campId, campaignName: camp.name,
+          ticketId: w.id, walletAddress: w.wallet, buyerName: w.name,
+          coin: camp.coin, prize: prizes[p]||'—', timestamp: Date.now()+p
+        });
+      }
+
+      db_ref.ref('campaigns/'+campId).update({ status:'closed',
+        winner: winners[0].id, winnerWallet: winners[0].wallet, winnerName: winners[0].name });
+
+      // Build results display
+      var html = '<div style="text-align:center;margin-bottom:20px">'
+        + '<div style="font-size:48px;margin-bottom:8px;animation:popIn .5s ease">🏆</div>'
+        + '<h3 style="font-family:var(--head);font-size:20px;font-weight:700;color:var(--gold)">Draw Complete!</h3>'
+        + '<p style="font-size:12px;color:var(--muted2);margin-top:4px">'+escHtml(camp.name)+'</p>'
+        + '</div>';
+
+      winners.forEach(function(w, i) {
+        html += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px;margin-bottom:10px;position:relative;overflow:hidden">'
+          + '<div style="position:absolute;top:0;left:0;right:0;height:2px;background:'+placeColors[i]+'"></div>'
+          + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+          + '<span style="font-size:20px">'+places[i].split(' ')[0]+'</span>'
+          + '<div>'
+          + '<div style="font-size:11px;font-weight:700;color:'+placeColors[i]+';letter-spacing:1px;text-transform:uppercase">'+places[i]+'</div>'
+          + '<div style="font-size:11px;color:var(--gold);font-weight:600">Prize: '+escHtml(prizes[i]||'—')+'</div>'
+          + '</div>'
+          + (w.name ? '<div style="margin-left:auto;font-size:12px;font-weight:600;color:var(--text)">👤 '+escHtml(w.name)+'</div>' : '')
+          + '</div>'
+          + '<div style="font-family:var(--mono);font-size:11px;color:'+placeColors[i]+';letter-spacing:1px;word-break:break-all;margin-bottom:4px">'+escHtml(w.id)+'</div>'
+          + '<div style="font-family:var(--mono);font-size:10px;color:var(--cyan);word-break:break-all">'+escHtml(w.wallet)+'</div>'
+          + '</div>';
+      });
+
+      html += '<button class="form-submit" style="margin-top:16px" onclick="closeModal(\'winner-modal\');renderTab(state.tab)">Done ✓</button>';
+      body.innerHTML = html;
+
+      launchConfetti();
+      showToast('🏆 '+numWinners+' winner'+(numWinners>1?'s':'')+' selected & saved!', 'success');
+    }
+  }, 110);
+}
+
+// ── CREATE CAMPAIGN ───────────────────────────────────────────────────────────
+function openCreateModal() {
+  ['f-name','f-price','f-total','f-prize','f-prize2','f-prize3','f-desc','f-enddate','f-endtime'].forEach(function(id){
+    var el2 = $(id); if(el2) el2.value = (id==='f-endtime'?'23:59':'');
+  });
+  var specCb = $('f-special'); if(specCb) specCb.checked = false;
+  $('create-modal').querySelector('.modal-ttl').textContent = '🎫 New Campaign';
+  var submitBtn = document.querySelector('#create-modal .form-submit');
+  submitBtn.textContent = '🚀 Launch Campaign';
+  submitBtn.onclick = createCampaign;
+  $('create-modal').classList.add('open');
+  setTimeout(function(){ $('f-name').focus(); }, 100);
+}
+
+function createCampaign() {
+  var name = $('f-name').value.trim();
+  var coin = $('f-coin').value;
+  var price = parseFloat($('f-price').value);
+  var total = parseInt($('f-total').value);
+  var prize = $('f-prize').value.trim();
+  var prize2 = $('f-prize2').value.trim();
+  var prize3 = $('f-prize3').value.trim();
+  var desc = $('f-desc').value.trim();
+  var endDate = $('f-enddate').value;
+  var endTime = $('f-endtime').value;
+
+  if (!name) { $('f-name').focus(); showToast('Campaign name required', 'error'); return; }
+  if (!price || price <= 0) { $('f-price').focus(); showToast('Valid price required', 'error'); return; }
+  if (!total || total <= 0) { $('f-total').focus(); showToast('Total tickets required', 'error'); return; }
+
+  var campId = randId();
+  var isSpecial = !!($('f-special') && $('f-special').checked);
+
+  function doCreate() {
+    db_ref.ref('campaigns/' + campId).set({
+      id: campId, name: name, coin: coin, price: price, totalTickets: total,
+      soldTickets: 0, status:'active', createdAt: Date.now(),
+      prize: prize||null, prize2: prize2||null, prize3: prize3||null,
+      desc: desc||null, endDate: endDate||null, endTime: endTime||null,
+      isSpecial: isSpecial || null
+    });
+    closeModal('create-modal');
+    showToast('🚀 Campaign launched!' + (isSpecial ? ' ⭐ Featured as Special.' : ''), 'success');
+  }
+
+  if (isSpecial) {
+    // Clear isSpecial from any existing campaign first
+    db_ref.ref('campaigns').once('value', function(snap) {
+      var all = snap.val() || {};
+      var updates = {};
+      Object.keys(all).forEach(function(k) {
+        if (all[k].isSpecial) updates['campaigns/' + k + '/isSpecial'] = null;
+      });
+      if (Object.keys(updates).length) {
+        db_ref.ref().update(updates).then(doCreate);
+      } else {
+        doCreate();
+      }
+    });
+  } else {
+    doCreate();
+  }
+  renderTab(state.tab);
+  updateNavBadges();
+}
+
+// ── CLOSE CAMPAIGN ────────────────────────────────────────────────────────────
+function closeCampaign(campId) {
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===campId; });
+  if (!camp) return;
+  $('confirm-title').textContent = 'Close Campaign';
+  $('confirm-icon').textContent = '🔒';
+  $('confirm-msg').textContent = 'Close "'+camp.name+'"? This cannot be undone.';
+  $('confirm-ok').textContent = 'Close Campaign';
+  $('confirm-ok').onclick = function() {
+    db_ref.ref('campaigns/' + campId).update({ status: 'closed' });
+    closeModal('confirm-modal');
+    showToast('Campaign closed', 'success');
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── TOGGLE SPECIAL / FEATURED CAMPAIGN ───────────────────────────────────────
+function toggleSpecial(campId) {
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===campId; });
+  if (!camp) return;
+  var willBeSpecial = !camp.isSpecial;
+  if (willBeSpecial) {
+    // Clear isSpecial from all other campaigns first
+    db_ref.ref('campaigns').once('value', function(snap) {
+      var all = snap.val() || {};
+      var updates = {};
+      Object.keys(all).forEach(function(k) {
+        if (k !== campId && all[k].isSpecial) updates['campaigns/' + k + '/isSpecial'] = null;
+      });
+      updates['campaigns/' + campId + '/isSpecial'] = true;
+      db_ref.ref().update(updates).then(function() {
+        showToast('⭐ "' + camp.name + '" is now the featured Special card!', 'success');
+        renderTab(state.tab);
+      });
+    });
+  } else {
+    db_ref.ref('campaigns/' + campId + '/isSpecial').remove().then(function() {
+      showToast('☆ Special feature removed from "' + camp.name + '"', 'info');
+      renderTab(state.tab);
+    });
+  }
+}
+
+// ── DELETE CAMPAIGN ───────────────────────────────────────────────────────────
+function deleteCampaign(campId) {
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===campId; });
+  if (!camp) return;
+
+  // Count related records so admin sees the impact
+  var relatedTickets = _cache.tickets.filter(function(t){ return t.campaignId === campId; });
+  var relatedWinners = _cache.winners.filter(function(w){ return w.campaignId === campId; });
+  var extraNote = '';
+  if (relatedTickets.length || relatedWinners.length) {
+    extraNote = '<br><br><span style="font-size:12px;color:var(--gold)">⚠️ This will also delete '
+      + relatedTickets.length + ' ticket(s) and '
+      + relatedWinners.length + ' winner record(s) tied to this campaign.</span>';
+  }
+
+  $('confirm-title').textContent = 'Delete Campaign';
+  $('confirm-icon').textContent = '🗑️';
+  $('confirm-msg').innerHTML = 'Permanently delete <strong style="color:var(--accent2)">"'+escHtml(camp.name)+'"</strong>? All data will be lost.' + extraNote;
+  $('confirm-ok').textContent = 'Delete';
+  $('confirm-ok').className = 'btn btn-danger';
+  $('confirm-ok').onclick = function() {
+    // Build a multi-path update that nukes the campaign AND all orphaned children atomically
+    var updates = {};
+    updates['campaigns/' + campId] = null;
+    relatedTickets.forEach(function(t){ if (t.id) updates['tickets/' + t.id] = null; });
+    relatedWinners.forEach(function(w){ if (w.id) updates['winners/' + w.id] = null; });
+
+    db_ref.ref().update(updates).then(function() {
+      closeModal('confirm-modal');
+      var msg = 'Campaign deleted';
+      if (relatedTickets.length || relatedWinners.length) {
+        msg += ' (and ' + relatedTickets.length + ' ticket(s), ' + relatedWinners.length + ' winner(s))';
+      }
+      showToast(msg, 'error');
+      updateNavBadges();
+    }).catch(function(e) {
+      showToast('Delete failed: ' + e.message, 'error');
+    });
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── EDIT CAMPAIGN ─────────────────────────────────────────────────────────────
+function editCampaign(campId) {
+  var db = getDB();
+  var camp = (db.campaigns||[]).find(function(c){ return c.id===campId; });
+  if (!camp) return;
+  // Pre-fill create modal with existing data
+  $('f-name').value = camp.name || '';
+  $('f-coin').value = camp.coin || 'BTC';
+  $('f-price').value = camp.price || '';
+  $('f-total').value = camp.totalTickets || '';
+  $('f-prize').value = camp.prize || '';
+  $('f-prize2').value = camp.prize2 || '';
+  $('f-prize3').value = camp.prize3 || '';
+  $('f-desc').value = camp.desc || '';
+  $('f-enddate').value = camp.endDate || '';
+  $('f-endtime').value = camp.endTime || '23:59';
+  var specCb2 = $('f-special'); if(specCb2) specCb2.checked = !!camp.isSpecial;
+  // Override submit to update instead of create
+  var submitBtn = document.querySelector('#create-modal .form-submit');
+  submitBtn.textContent = '💾 Save Changes';
+  submitBtn.onclick = function() {
+    var name = $('f-name').value.trim();
+    var price = parseFloat($('f-price').value);
+    var total = parseInt($('f-total').value);
+    if (!name) { showToast('Campaign name required','error'); return; }
+    if (!price || price<=0) { showToast('Valid price required','error'); return; }
+    if (!total || total<=0) { showToast('Total tickets required','error'); return; }
+    var isSpecialEdit = !!($('f-special') && $('f-special').checked);
+    function doUpdate() {
+      db_ref.ref('campaigns/' + campId).update({
+        name: name,
+        coin: $('f-coin').value,
+        price: price,
+        totalTickets: total,
+        prize: $('f-prize').value.trim() || null,
+        desc: $('f-desc').value.trim() || null,
+        endDate: $('f-enddate').value || null,
+        endTime: $('f-endtime').value || null,
+        isSpecial: isSpecialEdit || null
+      });
+      closeModal('create-modal');
+      showToast('✅ Campaign updated!' + (isSpecialEdit ? ' ⭐ Featured as Special.' : ''), 'success');
+    }
+    if (isSpecialEdit) {
+      db_ref.ref('campaigns').once('value', function(snap) {
+        var all = snap.val() || {};
+        var updates = {};
+        Object.keys(all).forEach(function(k) {
+          if (k !== campId && all[k].isSpecial) updates['campaigns/' + k + '/isSpecial'] = null;
+        });
+        if (Object.keys(updates).length) {
+          db_ref.ref().update(updates).then(doUpdate);
+        } else { doUpdate(); }
+      });
+    } else { doUpdate(); }
+    // Restore submit button for next time
+    submitBtn.textContent = '🚀 Launch Campaign';
+    submitBtn.onclick = createCampaign;
+  };
+  $('create-modal').querySelector('.modal-ttl').textContent = '✏️ Edit Campaign';
+  $('create-modal').classList.add('open');
+}
+// ── DELETE WINNER ─────────────────────────────────────────────────────────────
+function deleteWinner(winnerId) {
+  $('confirm-title').textContent = 'Delete Winner Record';
+  $('confirm-icon').textContent = '🗑️';
+  $('confirm-msg').textContent = 'Remove this winner from history? The campaign status will not change.';
+  $('confirm-ok').textContent = 'Delete';
+  $('confirm-ok').className = 'btn btn-danger';
+  $('confirm-ok').onclick = function() {
+    db_ref.ref('winners/' + winnerId).remove();
+    closeModal('confirm-modal');
+    showToast('Winner record deleted', 'error');
+  };
+  $('confirm-modal').classList.add('open');
+}
+// ── REOPEN CAMPAIGN ───────────────────────────────────────────────────────────
+function reopenCampaign(campId) {
+  $('confirm-title').textContent = 'Reopen Campaign';
+  $('confirm-icon').textContent = '🔓';
+  $('confirm-msg').textContent = 'Reopen this campaign? It will be set back to active status.';
+  $('confirm-ok').textContent = 'Reopen';
+  $('confirm-ok').className = 'btn btn-green';
+  $('confirm-ok').onclick = function() {
+    db_ref.ref('campaigns/' + campId).update({ status: 'active' });
+    closeModal('confirm-modal');
+    showToast('Campaign reopened ✓', 'success');
+  };
+  $('confirm-modal').classList.add('open');
+}
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(function(el){
+  el.addEventListener('click', function(e){ if(e.target===this) closeModal(this.id); });
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(function(el){ el.classList.remove('open'); });
+});
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show'+(type?' '+type:'');
+  setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+// ── CONFETTI ──────────────────────────────────────────────────────────────────
+function launchConfetti() {
+  var colors = ['#6366f1','#818cf8','#f59e0b','#10b981','#f43f5e','#06b6d4'];
+  for (var i=0;i<70;i++) {
+    (function(i){
+      setTimeout(function(){
+        var el2 = document.createElement('div');
+        el2.className = 'confetti-piece';
+        el2.style.cssText = 'left:'+Math.random()*100+'vw;top:-20px;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-duration:'+(2+Math.random()*2)+'s;animation-delay:'+Math.random()*0.3+'s;width:'+(5+Math.random()*7)+'px;height:'+(5+Math.random()*7)+'px;border-radius:'+(Math.random()>0.5?'50%':'2px');
+        document.body.appendChild(el2);
+        setTimeout(function(){ el2.remove(); }, 4500);
+      }, i*25);
+    })(i);
+  }
+}
+
+// ── LIVE PRICE CHART ─────────────────────────────────────────────────────────
+var _chartPrices = [];
+var _chartInterval = null;
+
+function loadPriceChart() {
+  var coin = ($('chart-coin-select')||{value:'bitcoin'}).value || 'bitcoin';
+  var days = ($('chart-days-select')||{value:'30'}).value || '30';
+  var ind = $('chart-live-ind');
+  if (ind) { ind.textContent='LOADING…'; ind.style.color='var(--gold)'; }
+
+  fetch('https://api.coingecko.com/api/v3/coins/'+coin+'/market_chart?vs_currency=usd&days='+days)
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      var prices = (data.prices||[]).map(function(p){ return p[1]; });
+      _chartPrices = prices;
+      drawPriceChart(prices, coin, days);
+      if (ind) { ind.textContent='LIVE'; ind.style.color='var(--green)'; ind.style.borderColor='rgba(16,185,129,0.15)'; ind.style.background='rgba(16,185,129,0.07)'; }
+    })
+    .catch(function() {
+      if (ind) { ind.textContent='OFFLINE'; ind.style.color='var(--red)'; }
+      drawPriceChart([], coin, days);
+    });
+}
+
+function drawPriceChart(prices, coin, days) {
+  var canvas = $('price-canvas');
+  if (!canvas) return;
+  var dpr = window.devicePixelRatio || 1;
+  var rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 140 * dpr;
+  var ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  var W = rect.width, H = 140;
+
+  if (!prices.length) {
+    ctx.fillStyle = 'rgba(107,114,128,0.3)';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Price data unavailable', W/2, H/2);
+    return;
+  }
+
+  var min = Math.min.apply(null, prices);
+  var max = Math.max.apply(null, prices);
+  var range = max - min || 1;
+  var pad = { l:8, r:8, t:14, b:28 };
+  var cW = W - pad.l - pad.r;
+  var cH = H - pad.t - pad.b;
+
+  var isUp = prices[prices.length-1] >= prices[0];
+  var lineColor = isUp ? '#10b981' : '#f43f5e';
+  var fillColor = isUp ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  [0.25,0.5,0.75].forEach(function(f){
+    var y = pad.t + cH*(1-f);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+  });
+
+  // Build path
+  var pts = prices.map(function(p,i){
+    return { x: pad.l + (i/(prices.length-1))*cW, y: pad.t + cH*(1-(p-min)/range) };
+  });
+
+  // Fill area
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, H-pad.b);
+  pts.forEach(function(p){ ctx.lineTo(p.x, p.y); });
+  ctx.lineTo(pts[pts.length-1].x, H-pad.b);
+  ctx.closePath();
+  var grad = ctx.createLinearGradient(0,pad.t,0,H-pad.b);
+  grad.addColorStop(0, isUp?'rgba(16,185,129,0.25)':'rgba(244,63,94,0.25)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  pts.forEach(function(p,i){ i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y); });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Last dot
+  var last = pts[pts.length-1];
+  ctx.beginPath();
+  ctx.arc(last.x, last.y, 4, 0, Math.PI*2);
+  ctx.fillStyle = lineColor;
+  ctx.fill();
+
+  // Price labels (min/max)
+  ctx.fillStyle = 'rgba(107,114,128,0.7)';
+  ctx.font = '9px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('$'+fmtPrice(max), pad.l+2, pad.t+9);
+  ctx.fillText('$'+fmtPrice(min), pad.l+2, H-pad.b-3);
+
+  // X axis labels
+  var labelCount = 5;
+  ctx.fillStyle = 'rgba(107,114,128,0.6)';
+  ctx.font = '9px sans-serif';
+  ctx.textAlign = 'center';
+  for (var li=0;li<labelCount;li++) {
+    var li_i = Math.round(li*(prices.length-1)/(labelCount-1));
+    ctx.fillText((li_i+1), pad.l+(li_i/(prices.length-1))*cW, H-4);
+  }
+
+  // Current price & change in header
+  var cur = prices[prices.length-1];
+  var start = prices[0];
+  var pct = ((cur-start)/start*100).toFixed(2);
+  var curEl = $('chart-current-price');
+  var chgEl = $('chart-price-change');
+  if (curEl) curEl.textContent = '$'+fmtPrice(cur);
+  if (chgEl) {
+    chgEl.textContent = (pct>0?'+':'')+pct+'%';
+    chgEl.style.color = isUp ? 'var(--green)' : 'var(--red)';
+  }
+}
+
+function fmtPrice(n) {
+  if (n >= 1000) return n.toLocaleString('en-US',{maximumFractionDigits:0});
+  if (n >= 1) return n.toFixed(2);
+  return n.toFixed(4);
+}
+
+// Auto-reload chart every 60s when on overview tab
+setInterval(function(){
+  if (state.auth && state.tab==='overview' && $('price-canvas')) loadPriceChart();
+}, 60000);
+
+// ── WALLET ADDRESSES MANAGEMENT ──────────────────────────────────────────────
+var WALLET_COINS = [
+  { sym:'BTC',  name:'Bitcoin',     network:'Bitcoin (BTC) Network',   color:'#f7931a', bg:'rgba(247,147,26,0.15)',  icon:'₿',  logo:'https://assets.coingecko.com/coins/images/1/small/bitcoin.png' },
+  { sym:'ETH',  name:'Ethereum',    network:'Ethereum (ERC-20) Network', color:'#627eea', bg:'rgba(98,126,234,0.15)',  icon:'Ξ',  logo:'https://assets.coingecko.com/coins/images/279/small/ethereum.png' },
+  { sym:'XRP',  name:'Ripple',      network:'XRP Ledger',              color:'#00aae4', bg:'rgba(0,170,228,0.15)',   icon:'✕',  logo:'https://assets.coingecko.com/coins/images/44/small/xrp-symbol-white-128.png' },
+  { sym:'SOL',  name:'Solana',      network:'Solana Network',          color:'#9945ff', bg:'rgba(153,69,255,0.15)',  icon:'◎',  logo:'https://assets.coingecko.com/coins/images/4128/small/solana.png' },
+  { sym:'USDT', name:'Tether',      network:'Ethereum (ERC-20) Network', color:'#26a17b', bg:'rgba(38,161,123,0.15)', icon:'₮',  logo:'https://assets.coingecko.com/coins/images/325/small/Tether.png' },
+  { sym:'BNB',  name:'BNB',         network:'BNB Smart Chain (BEP-20)', color:'#f3ba2f', bg:'rgba(243,186,47,0.15)', icon:'♦',  logo:'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png' },
+  { sym:'ADA',  name:'Cardano',     network:'Cardano Network',         color:'#0ea5e9', bg:'rgba(14,165,233,0.15)', icon:'₳',  logo:'https://assets.coingecko.com/coins/images/975/small/cardano.png' },
+  { sym:'LTC',  name:'Litecoin',    network:'Litecoin Network',        color:'#bebebe', bg:'rgba(190,190,190,0.12)',icon:'Ł',  logo:'https://assets.coingecko.com/coins/images/2/small/litecoin.png' },
+  { sym:'TRX',  name:'Tron',        network:'Tron (TRC-20) Network',   color:'#ef0027', bg:'rgba(239,0,39,0.12)',   icon:'⚡', logo:'https://assets.coingecko.com/coins/images/1094/small/tron-logo.png' },
+  { sym:'DOGE', name:'Dogecoin',    network:'Dogecoin Network',        color:'#c2a633', bg:'rgba(194,166,51,0.12)', icon:'Ð',  logo:'https://assets.coingecko.com/coins/images/5/small/dogecoin.png' },
+  { sym:'USDC', name:'USD Coin',    network:'Ethereum (ERC-20) Network', color:'#2775ca', bg:'rgba(39,117,202,0.12)', icon:'$',  logo:'https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png' },
+  { sym:'TON',  name:'Toncoin',     network:'TON Network',             color:'#0098ea', bg:'rgba(0,152,234,0.12)',  icon:'◈',  logo:'https://assets.coingecko.com/coins/images/17980/small/ton_symbol.png' },
+  { sym:'LINK', name:'Chainlink',   network:'Ethereum (ERC-20) Network', color:'#4d7eff', bg:'rgba(77,126,255,0.12)', icon:'⬡', logo:'https://assets.coingecko.com/coins/images/877/small/chainlink-new-logo.png' },
+  { sym:'XLM',  name:'Stellar',     network:'Stellar Network',         color:'#08b5e5', bg:'rgba(8,181,229,0.12)',  icon:'★',  logo:'https://assets.coingecko.com/coins/images/100/small/Stellar_symbol_black_RGB.png' },
+  { sym:'SHIB', name:'Shiba Inu',   network:'Ethereum (ERC-20) Network', color:'#f0720c', bg:'rgba(240,114,12,0.12)', icon:'🐕', logo:'https://assets.coingecko.com/coins/images/11939/small/shiba.png' },
+  { sym:'PEPE', name:'Pepe',        network:'Ethereum (ERC-20) Network', color:'#4ade80', bg:'rgba(74,222,128,0.12)', icon:'🐸', logo:'https://assets.coingecko.com/coins/images/29850/small/pepe-token.jpeg' },
+  { sym:'FLOKI',name:'Floki',       network:'Ethereum (ERC-20) Network', color:'#f5a623', bg:'rgba(245,166,35,0.12)', icon:'🐕', logo:'https://assets.coingecko.com/coins/images/16746/small/PNG_image.png' },
+  { sym:'WIF',  name:'dogwifhat',   network:'Solana Network',          color:'#a78bfa', bg:'rgba(167,139,250,0.12)',icon:'🎩', logo:'https://assets.coingecko.com/coins/images/33566/small/dogwifhat.jpg' },
+  { sym:'BONK', name:'Bonk',        network:'Solana Network',          color:'#f97316', bg:'rgba(249,115,22,0.12)', icon:'🔨', logo:'https://assets.coingecko.com/coins/images/28600/small/bonk.jpg' },
+];
+
+// ── Backwards-compat helpers: stored value can be "addr_string" (old) or {addr,network} (new)
+function getWalletAddrFromCache(sym) {
+  var v = (_cache.wallets || {})[sym];
+  if (!v) return '';
+  if (typeof v === 'string') return v;
+  return v.addr || '';
+}
+function getWalletNetworkFromCache(sym) {
+  var v = (_cache.wallets || {})[sym];
+  if (!v || typeof v === 'string') return ''; // old format had no network
+  return v.network || '';
+}
+
+function renderWallets(el) {
+  var html = '<div class="panel">'
+    + '<div class="panel-hdr"><div class="panel-ttl">💼 Wallet Addresses</div>'
+    + '<div style="display:flex;align-items:center;gap:10px">'
+    + '<div class="live-indicator">Live Sync</div>'
+    + '</div></div>'
+    + '<div style="padding:18px 22px 4px">'
+    + '<div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.18);border-radius:10px;padding:13px 16px;margin-bottom:20px;font-size:12px;color:var(--muted2);line-height:1.7">'
+    + '🔒 <strong style="color:var(--accent2)">Sealed addresses:</strong> Once saved, addresses become read-only. Click <strong>✏️ Edit</strong> to unlock. The <strong>Network</strong> field tells customers which blockchain to send on (e.g. <em>BEP-20</em>, <em>TRC-20</em>, <em>Lightning</em>) — leave blank to use the default network for that coin.'
+    + '</div>'
+    + '</div>'
+    + '<div style="padding:0 22px 22px"><div class="wallet-grid">';
+
+  WALLET_COINS.forEach(function(c) {
+    var currentAddr    = getWalletAddrFromCache(c.sym);
+    var currentNetwork = getWalletNetworkFromCache(c.sym) || c.network || '';
+    var hasAddr = currentAddr.length > 0;
+    var isUnlocked = !!_walletUnlocked[c.sym];
+    var isSealed = hasAddr && !isUnlocked;
+
+    html += '<div class="wallet-card '+(isSealed?'sealed':'')+'" id="wcard-'+c.sym+'">'
+      + '<div class="wallet-card-hdr">'
+      + '<div class="wallet-coin-icon" style="background:'+c.bg+';color:'+c.color+'">'
+      + (c.logo ? '<img src="'+c.logo+'" style="width:26px;height:26px;border-radius:50%;object-fit:contain" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'block\'"/><span style="display:none">'+c.icon+'</span>' : c.icon)
+      + '</div>'
+      + '<div style="flex:1;min-width:0"><div class="wallet-coin-name">'+c.name+'</div>'
+      + '<div class="wallet-coin-sym">'+c.sym
+        +(hasAddr?' · <span style="color:var(--green);font-size:10px">✓ Sealed</span>':' · <span style="color:var(--muted2);font-size:10px">Not set</span>')
+        +'</div>'
+      + '<div style="font-size:10px;color:'+(currentNetwork?c.color:'var(--muted2)')+';margin-top:2px;font-weight:'+(currentNetwork?'600':'400')+'">⛓ '+escHtml(currentNetwork||'No network set')+'</div>'
+      + '</div>'
+      + (isSealed
+          ? '<button class="wallet-edit-btn" onclick="unlockWallet(\''+c.sym+'\')" title="Unlock to edit">✏️ Edit</button>'
+          : '')
+      + '</div>';
+
+    if (isSealed) {
+      var masked = currentAddr.length > 14 ? currentAddr.slice(0,8)+' ··· '+currentAddr.slice(-6) : currentAddr;
+      html += '<div class="wallet-addr-readonly" onclick="copyWalletAddr(\''+c.sym+'\')" title="Click to copy full address">'
+        + '<span style="font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-all">'+escHtml(masked)+'</span>'
+        + '<span style="font-size:9px;color:var(--muted2);margin-left:8px;flex-shrink:0">📋 Copy</span>'
+        + '</div>'
+        + '<div class="wallet-status ok">🔒 Sealed — Click Edit to modify</div>';
+    } else {
+      html += '<label style="font-size:10px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;display:block;margin-bottom:5px">Address</label>'
+        + '<input class="wallet-addr-inp" id="waddr-'+c.sym+'" placeholder="Enter '+c.name+' receiving address…" value="'+escHtml(currentAddr)+'"/>'
+        + '<label style="font-size:10px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;display:block;margin-bottom:5px;margin-top:2px">Network <span style="color:var(--muted);text-transform:none;letter-spacing:0">(shown to customers)</span></label>'
+        + '<input class="wallet-addr-inp" id="wnet-'+c.sym+'" placeholder="e.g. '+(c.network||c.name+' Network')+'" value="'+escHtml(currentNetwork)+'" style="font-family:var(--font);font-size:12px"/>'
+        + '<div style="display:flex;gap:6px">'
+        + '<button class="wallet-save-btn" style="flex:1" onclick="saveWalletAddr(\''+c.sym+'\')">💾 Save & Seal '+c.sym+'</button>'
+        + (hasAddr ? '<button class="wallet-cancel-btn" onclick="cancelWalletEdit(\''+c.sym+'\')" title="Cancel without saving">✕</button>' : '')
+        + '</div>'
+        + '<div class="wallet-status '+(hasAddr?'ok':'empty')+'">'+(hasAddr?'🔓 Unlocked — make your changes':'No address configured')+'</div>';
+    }
+    html += '</div>';
+  });
+
+  html += '</div></div></div>';
+  el.innerHTML = html;
+}
+
+// Track which wallets are currently unlocked for editing (in-memory only)
+var _walletUnlocked = {};
+
+function unlockWallet(sym) {
+  _walletUnlocked[sym] = true;
+  renderTab('wallets');
+  showToast('🔓 '+sym+' unlocked for editing', 'info');
+}
+
+function cancelWalletEdit(sym) {
+  delete _walletUnlocked[sym];
+  renderTab('wallets');
+}
+
+function copyWalletAddr(sym) {
+  var addr = getWalletAddrFromCache(sym);
+  if (!addr) return;
+  try { navigator.clipboard.writeText(addr); }
+  catch(e) {
+    var ta = document.createElement('textarea');
+    ta.value = addr; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch(e2) {}
+    document.body.removeChild(ta);
+  }
+  showToast('📋 '+sym+' address copied!', 'success');
+}
+
+function saveWalletAddr(sym) {
+  var addrInp = $('waddr-'+sym);
+  var netInp  = $('wnet-'+sym);
+  if (!addrInp) return;
+  var addr    = addrInp.value.trim();
+  var network = netInp ? netInp.value.trim() : '';
+
+  // Save as object {addr, network} or remove entirely if address blank
+  var update = {};
+  if (addr) {
+    update[sym] = network ? { addr: addr, network: network } : { addr: addr };
+  } else {
+    update[sym] = null; // remove
+  }
+  db_ref.ref('wallets').update(update)
+    .then(function() {
+      if (addr) _cache.wallets[sym] = update[sym]; else delete _cache.wallets[sym];
+      delete _walletUnlocked[sym];
+      showToast('✅ '+sym+' wallet '+(addr?'sealed!':'cleared'), 'success');
+      renderTab('wallets');
+    })
+    .catch(function(e) {
+      showToast('❌ Save failed: '+e.message, 'error');
+    });
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function renderSettings(el) {
+  el.innerHTML = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">⚙️ Settings</div></div><div style="padding:22px">'
+
+    // ── Admin Account ──
+    + '<div class="sys-section"><div class="sys-section-title safe">👤 Admin Account</div>'
+    + '<div class="sys-cards">'
+    + '<div class="sys-card safe-card">'
+    + '<span class="sys-card-icon">🔐</span>'
+    + '<div class="sys-card-title">Change Password</div>'
+    + '<div class="sys-card-desc">Update your admin login password. You will need your current password to make changes. New password must be at least 6 characters.</div>'
+    + '<button class="sys-btn safe" onclick="openPwModal()">🔐 Change Password</button>'
+    + '</div>'
+    + '<div class="sys-card safe-card">'
+    + '<span class="sys-card-icon">👤</span>'
+    + '<div class="sys-card-title">Admin Info</div>'
+    + '<div class="sys-card-desc">Signed in as <strong style="color:var(--accent2)">admin@ticketchain.io</strong><br>Role: <strong style="color:var(--green)">Super Admin</strong><br>Session started this browser tab.</div>'
+    + '<button class="sys-btn safe" onclick="document.getElementById(\'logout-btn\').click()">🚪 Sign Out</button>'
+    + '</div>'
+    + '</div></div>'
+
+    // ── Display ──
+    + '<div class="sys-section"><div class="sys-section-title safe">🎨 Display</div>'
+    + '<div class="sys-cards">'
+    + '<div class="sys-card safe-card">'
+    + '<span class="sys-card-icon">🌙</span>'
+    + '<div class="sys-card-title">Theme</div>'
+    + '<div class="sys-card-desc">TicketChain Admin uses a dark theme optimised for long working sessions. Light mode is not currently available.</div>'
+    + '<button class="sys-btn safe" disabled style="opacity:0.45;cursor:not-allowed">🌙 Dark Mode (Active)</button>'
+    + '</div>'
+    + '</div></div>'
+
+    // ── Notifications ──
+    + '<div class="sys-section"><div class="sys-section-title safe">🔔 Notifications</div>'
+    + '<div class="sys-cards">'
+    + '<div class="sys-card safe-card">'
+    + '<span class="sys-card-icon">🔔</span>'
+    + '<div class="sys-card-title">Toast Notifications</div>'
+    + '<div class="sys-card-desc">In-app toast messages are shown for all actions (approvals, rejects, saves). These are always on and cannot be disabled.</div>'
+    + '<button class="sys-btn safe" disabled style="opacity:0.45;cursor:not-allowed">✅ Always On</button>'
+    + '</div>'
+    + '</div></div>'
+
+    + '</div></div>';
+}
+
+// ── SYSTEM / DANGER ZONE ─────────────────────────────────────────────────────
+function renderSystem(el) {
+  var camps  = _cache.campaigns.length;
+  var tix    = _cache.tickets.length;
+  var wins   = _cache.winners.length;
+  var wallets= Object.keys(_cache.wallets||{}).length;
+
+  var html = '<div class="panel"><div class="panel-hdr"><div class="panel-ttl">⚠️ System / Danger Zone</div></div><div style="padding:22px">';
+
+  // Warning banner
+  html += '<div class="sys-danger-banner"><span style="font-size:20px;flex-shrink:0">🛡️</span><div><strong>Irreversible Actions Ahead</strong>Resets permanently delete Firebase data. Exports save a full backup. Always export before resetting. These actions cannot be undone.</div></div>';
+
+  // ── EXPORT ──
+  html += '<div class="sys-section"><div class="sys-section-title safe">⬇ Export & Backup</div><div class="sys-cards">';
+  html += '<div class="sys-card safe-card"><span class="sys-card-icon">📦</span><div class="sys-card-title">Full Database Export</div><div class="sys-card-desc">Downloads all campaigns, tickets, winners and wallet addresses as a single JSON file. Use this to back up before any reset.</div><button class="sys-btn safe" onclick="sysExport(\'all\')">⬇ Export Everything</button></div>';
+  html += '<div class="sys-card safe-card"><span class="sys-card-icon">🎫</span><div class="sys-card-title">Export Tickets Only</div><div class="sys-card-desc">Download only the tickets node as JSON. Useful for payment audits or migrating ticket records.</div><button class="sys-btn safe" onclick="sysExport(\'tickets\')">⬇ Export Tickets ('+tix+')</button></div>';
+  html += '<div class="sys-card safe-card"><span class="sys-card-icon">🏆</span><div class="sys-card-title">Export Winners Only</div><div class="sys-card-desc">Download the full winner history as JSON.</div><button class="sys-btn safe" onclick="sysExport(\'winners\')">⬇ Export Winners ('+wins+')</button></div>';
+  html += '</div></div>';
+
+  // ── IMPORT ──
+  html += '<div class="sys-section"><div class="sys-section-title warn">⬆ Import & Restore</div><div class="sys-cards">';
+  html += '<div class="sys-card warn-card"><span class="sys-card-icon">📂</span><div class="sys-card-title">Import from JSON Backup</div><div class="sys-card-desc">Upload a previously exported JSON file to restore campaigns, tickets, winners or wallets. Existing data is merged — duplicates are overwritten by the imported file.</div><input type="file" id="sys-import-file" accept=".json" style="display:none" onchange="sysImport(this)"/><button class="sys-btn warn" onclick="document.getElementById(\'sys-import-file\').click()">⬆ Choose JSON File to Import</button><div id="sys-import-status" style="font-size:11px;color:var(--muted2);margin-top:8px;min-height:16px"></div></div>';
+  html += '</div></div>';
+
+  // ── SELECTIVE RESET ──
+  html += '<div class="sys-section"><div class="sys-section-title danger">🗑 Selective Reset</div>';
+  html += '<div class="sys-card danger-card"><span class="sys-card-icon">☢️</span><div class="sys-card-title">Choose What to Reset</div><div class="sys-card-desc">Select one or more data nodes to permanently delete. This cannot be undone — export first.</div>';
+  html += '<div class="sys-reset-checks">';
+  html += '<label class="sys-check-row" id="chk-row-campaigns"><input type="checkbox" id="chk-campaigns" onchange="sysCheckToggle(\'campaigns\')"/><span class="sys-check-label">🎫 Campaigns</span><span class="sys-check-count">'+camps+' records</span></label>';
+  html += '<label class="sys-check-row" id="chk-row-tickets"><input type="checkbox" id="chk-tickets" onchange="sysCheckToggle(\'tickets\')"/><span class="sys-check-label">🎟 Tickets</span><span class="sys-check-count">'+tix+' records</span></label>';
+  html += '<label class="sys-check-row" id="chk-row-winners"><input type="checkbox" id="chk-winners" onchange="sysCheckToggle(\'winners\')"/><span class="sys-check-label">🏆 Winners</span><span class="sys-check-count">'+wins+' records</span></label>';
+  html += '<label class="sys-check-row" id="chk-row-wallets"><input type="checkbox" id="chk-wallets" onchange="sysCheckToggle(\'wallets\')"/><span class="sys-check-label">💼 Wallet Addresses</span><span class="sys-check-count">'+wallets+' configured</span></label>';
+  html += '</div>';
+  html += '<button class="sys-btn danger" id="sys-reset-btn" onclick="sysResetSelected()" disabled>🗑 Reset Selected Nodes</button>';
+  html += '<div class="sys-progress" id="sys-reset-progress"><div class="sys-progress-bar" id="sys-reset-bar" style="width:0%"></div></div>';
+  html += '</div></div>';
+
+  // ── ONE-TIME DELETE CODE ──
+  var otdActive = _otdCode && _otdExpiry && Date.now() < _otdExpiry;
+  var otdRemaining = otdActive ? Math.ceil((_otdExpiry - Date.now()) / 1000) : 0;
+  html += '<div class="sys-section"><div class="sys-section-title danger">🔑 One-Time Delete Code</div>';
+  html += '<div class="sys-card danger-card">'
+    + '<span class="sys-card-icon">🔑</span>'
+    + '<div class="sys-card-title">Secure One-Time Delete</div>'
+    + '<div class="sys-card-desc">Generate a single-use 6-digit code to authorize a sensitive delete. The code expires in <strong style="color:var(--gold)">5 minutes</strong> and is invalidated immediately after one use. Use this to safely delegate or double-confirm destructive deletions.</div>'
+    + '<div style="margin-bottom:12px">'
+    + (otdActive
+        ? '<div style="background:rgba(244,63,94,0.07);border:1px solid rgba(244,63,94,0.25);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">'
+          + '<div>'
+          + '<div style="font-size:9px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;font-weight:600">Active Code</div>'
+          + '<div style="font-family:var(--mono);font-size:30px;font-weight:700;color:var(--red);letter-spacing:8px" id="otd-display">'+_otdCode+'</div>'
+          + '</div>'
+          + '<div style="text-align:right">'
+          + '<div style="font-size:9px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:600">Expires in</div>'
+          + '<div style="font-family:var(--mono);font-size:18px;color:var(--gold)" id="otd-countdown">'+otdRemaining+'s</div>'
+          + '</div>'
+          + '</div>'
+        : '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:14px 18px;text-align:center;color:var(--muted2);font-size:12px" id="otd-display">No active code — generate one below</div>'
+      )
+    + '</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+    + '<button class="sys-btn danger" style="flex:1" onclick="otdGenerate()">⚡ Generate Code</button>'
+    + (otdActive ? '<button class="sys-btn warn" style="flex:0 0 auto;padding:10px 16px" onclick="otdRevoke()">✕ Revoke</button>' : '')
+    + '</div>'
+    + '<div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">'
+    + '<div style="font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:10px">Use Code to Delete</div>'
+    + '<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">'
+    + '<input class="form-inp" id="otd-target-input" placeholder="Ticket ID, campaign ID, or winner ID…" style="flex:1;min-width:180px;height:38px;font-size:12px"/>'
+    + '<select class="form-inp form-select" id="otd-type-select" style="width:140px;height:38px;font-size:12px;padding:6px 28px 6px 10px">'
+    + '<option value="tickets">🎟 Ticket</option>'
+    + '<option value="campaigns">🎫 Campaign</option>'
+    + '<option value="winners">🏆 Winner</option>'
+    + '</select>'
+    + '</div>'
+    + '<div style="display:flex;gap:8px">'
+    + '<input class="form-inp" id="otd-code-input" placeholder="Enter 6-digit code…" maxlength="6" style="width:160px;height:38px;font-family:var(--mono);font-size:16px;letter-spacing:4px;text-align:center"/>'
+    + '<button class="sys-btn danger" style="flex:1;padding:10px" onclick="otdExecuteDelete()">🗑 Confirm Delete</button>'
+    + '</div>'
+    + '<div id="otd-result" style="font-size:11px;margin-top:8px;min-height:16px"></div>'
+    + '</div>'
+    + '</div></div>';
+
+  html += '</div></div>';
+  el.innerHTML = html;
+
+  // Start countdown ticker if code is active
+  if (otdActive) otdStartCountdown();
+}
+
+// ── ONE-TIME DELETE CODE ──────────────────────────────────────────────────────
+var _otdCode   = null;
+var _otdExpiry = null;
+var _otdTimer  = null;
+
+function otdGenerate() {
+  // Revoke any existing
+  if (_otdTimer) clearInterval(_otdTimer);
+  _otdCode   = String(Math.floor(100000 + Math.random() * 900000));
+  _otdExpiry = Date.now() + 5 * 60 * 1000; // 5 minutes
+  showToast('🔑 One-time code generated: ' + _otdCode, 'info');
+  renderTab('system');
+}
+
+function otdRevoke() {
+  if (_otdTimer) clearInterval(_otdTimer);
+  _otdCode   = null;
+  _otdExpiry = null;
+  showToast('✕ Code revoked', 'info');
+  renderTab('system');
+}
+
+function otdStartCountdown() {
+  if (_otdTimer) clearInterval(_otdTimer);
+  _otdTimer = setInterval(function() {
+    var rem = Math.ceil((_otdExpiry - Date.now()) / 1000);
+    var el  = document.getElementById('otd-countdown');
+    if (rem <= 0) {
+      clearInterval(_otdTimer);
+      _otdCode   = null;
+      _otdExpiry = null;
+      renderTab('system');
+      showToast('⏰ One-time code expired', 'info');
+      return;
+    }
+    if (el) el.textContent = rem + 's';
+  }, 1000);
+}
+
+function otdExecuteDelete() {
+  var codeInput   = document.getElementById('otd-code-input');
+  var targetInput = document.getElementById('otd-target-input');
+  var typeSelect  = document.getElementById('otd-type-select');
+  var resultEl    = document.getElementById('otd-result');
+
+  var enteredCode = (codeInput ? codeInput.value.trim() : '');
+  var targetId    = (targetInput ? targetInput.value.trim() : '');
+  var nodeType    = (typeSelect  ? typeSelect.value : 'tickets');
+
+  function showResult(msg, color) {
+    if (resultEl) { resultEl.textContent = msg; resultEl.style.color = color; }
+  }
+
+  if (!targetId) { showResult('❌ Enter a record ID to delete.', 'var(--red)'); return; }
+
+  if (!_otdCode || !_otdExpiry || Date.now() > _otdExpiry) {
+    showResult('❌ No active code. Generate one first.', 'var(--red)'); return;
+  }
+
+  if (enteredCode !== _otdCode) {
+    showResult('❌ Incorrect code. Try again.', 'var(--red)');
+    if (codeInput) { codeInput.value = ''; codeInput.focus(); }
+    return;
+  }
+
+  // Code matched — invalidate immediately (one-time use)
+  if (_otdTimer) clearInterval(_otdTimer);
+  _otdCode   = null;
+  _otdExpiry = null;
+
+  // Execute the delete
+  db_ref.ref(nodeType + '/' + targetId).remove()
+    .then(function() {
+      showToast('🗑 Deleted ' + nodeType.slice(0,-1) + ': ' + targetId, 'success');
+      updateNavBadges();
+      setTimeout(function(){ renderTab('system'); }, 600);
+    })
+    .catch(function(e) {
+      showResult('❌ Delete failed: ' + e.message, 'var(--red)');
+      showToast('❌ Delete failed: ' + e.message, 'error');
+    });
+}
+
+function sysCheckToggle(node) {
+  var chk = document.getElementById('chk-'+node);
+  var row = document.getElementById('chk-row-'+node);
+  row.classList.toggle('selected', chk.checked);
+  // Enable/disable reset button based on any selection
+  var nodes = ['campaigns','tickets','winners','wallets'];
+  var anyChecked = nodes.some(function(n){ var c=document.getElementById('chk-'+n); return c && c.checked; });
+  var btn = document.getElementById('sys-reset-btn');
+  if (btn) btn.disabled = !anyChecked;
+}
+
+function sysExport(type) {
+  var data = {};
+  var ts = new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
+  var filename = 'ticketchain-' + type + '-' + ts + '.json';
+
+  if (type === 'all') {
+    data = { campaigns: {}, tickets: {}, winners: {}, wallets: _cache.wallets || {} };
+    _cache.campaigns.forEach(function(c){ if(c.id) data.campaigns[c.id]=c; });
+    _cache.tickets.forEach(function(t){ if(t.id) data.tickets[t.id]=t; });
+    _cache.winners.forEach(function(w){ if(w.id) data.winners[w.id]=w; else { var k='w'+Date.now()+Math.random(); data.winners[k]=w; } });
+  } else if (type === 'tickets') {
+    _cache.tickets.forEach(function(t){ if(t.id) data[t.id]=t; });
+  } else if (type === 'winners') {
+    _cache.winners.forEach(function(w){ var k=w.id||('w'+Date.now()+Math.random()); data[k]=w; });
+  }
+
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('✅ Exported: ' + filename, 'success');
+}
+
+function sysImport(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var statusEl = document.getElementById('sys-import-status');
+  if (statusEl) statusEl.textContent = '⏳ Reading file…';
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var parsed;
+    try { parsed = JSON.parse(e.target.result); }
+    catch(err) { if(statusEl) statusEl.style.color='var(--red)'; if(statusEl) statusEl.textContent='❌ Invalid JSON: ' + err.message; showToast('❌ Import failed — invalid JSON', 'error'); return; }
+
+    // Detect shape: full backup (has campaigns/tickets keys) or single-node
+    var writes = [];
+    var nodes = ['campaigns','tickets','winners','wallets'];
+    var isFullBackup = nodes.some(function(n){ return parsed[n] && typeof parsed[n]==='object'; });
+
+    if (isFullBackup) {
+      nodes.forEach(function(n){ if(parsed[n] && typeof parsed[n]==='object') writes.push({path:n, data:parsed[n]}); });
+    } else {
+      // Treat the whole object as a single node — ask which one
+      var guessedNode = 'tickets';
+      if (parsed[Object.keys(parsed)[0]] && parsed[Object.keys(parsed)[0]].campaignName) guessedNode='tickets';
+      else if (parsed[Object.keys(parsed)[0]] && parsed[Object.keys(parsed)[0]].prize) guessedNode='winners';
+      writes.push({path: guessedNode, data: parsed});
+    }
+
+    if (statusEl) statusEl.textContent = '⏳ Writing ' + writes.length + ' node(s) to Firebase…';
+    var pending = writes.length;
+    var failed = 0;
+    writes.forEach(function(w) {
+      db_ref.ref(w.path).update(w.data)
+        .then(function(){ pending--; if(pending===0 && failed===0){ if(statusEl){statusEl.style.color='var(--green)';statusEl.textContent='✅ Import complete — '+writes.map(function(x){return x.path}).join(', ')+' updated';} showToast('✅ Import successful!','success'); } })
+        .catch(function(err){ failed++; pending--; if(statusEl){statusEl.style.color='var(--red)';statusEl.textContent='❌ '+err.message;} showToast('❌ Import failed: '+err.message,'error'); });
+    });
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function sysResetSelected() {
+  var nodes = ['campaigns','tickets','winners','wallets'];
+  var selected = nodes.filter(function(n){ var c=document.getElementById('chk-'+n); return c && c.checked; });
+  if (!selected.length) return;
+
+  $('confirm-title').textContent = '☢️ Reset Selected Nodes';
+  $('confirm-icon').textContent = '☢️';
+  $('confirm-msg').innerHTML = 'Permanently delete:<br><br>'
+    + selected.map(function(n){ return '<strong style="color:var(--red)">• ' + n + '</strong>'; }).join('<br>')
+    + '<br><br><span style="font-size:12px;color:var(--muted2)">This cannot be undone.</span>';
+  $('confirm-ok').textContent = '🗑 Reset Now';
+  $('confirm-ok').className = 'btn btn-danger';
+  $('confirm-ok').onclick = function() {
+    closeModal('confirm-modal');
+    var btn = document.getElementById('sys-reset-btn');
+    var prog = document.getElementById('sys-reset-progress');
+    var bar  = document.getElementById('sys-reset-bar');
+    if (btn) btn.disabled = true;
+    if (prog) prog.style.display='block';
+    var done = 0;
+    selected.forEach(function(node) {
+      db_ref.ref(node).remove()
+        .then(function(){
+          done++;
+          if (bar) bar.style.width = Math.round(done/selected.length*100)+'%';
+          if (done === selected.length) {
+            showToast('✅ Reset complete: ' + selected.join(', '), 'success');
+            setTimeout(function(){ renderTab('system'); }, 800);
+          }
+        })
+        .catch(function(err){ showToast('❌ Reset error: '+err.message, 'error'); if(btn) btn.disabled=false; });
+    });
+  };
+  $('confirm-modal').classList.add('open');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+seedIfEmpty();
+updateNavBadges();
+
+// Firebase connection state monitor
+db_ref.ref('.info/connected').on('value', function(snap) {
+  var ind = $('live-indicator');
+  if (!ind) return;
+  if (snap.val() === true) {
+    ind.textContent = 'FIREBASE LIVE';
+    ind.style.color = 'var(--green)';
+    ind.style.borderColor = 'rgba(16,185,129,0.15)';
+    ind.style.background = 'rgba(16,185,129,0.07)';
+  } else {
+    ind.textContent = 'RECONNECTING…';
+    ind.style.color = 'var(--gold)';
+    ind.style.borderColor = 'rgba(245,158,11,0.2)';
+    ind.style.background = 'rgba(245,158,11,0.07)';
+  }
+});
+</script>
+</body>
+</html>
